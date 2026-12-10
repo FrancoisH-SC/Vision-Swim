@@ -26,7 +26,7 @@ input,select,textarea{font-size:16px;border:1px solid var(--line);border-radius:
 .wrap{max-width:980px;margin:0 auto;padding:0 max(4vw,14px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<link rel="icon" href="logo.png"><link rel="apple-touch-icon" href="logo.png"><meta name="theme-color" content="#4fb3d9"><meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#0b3f5e"><meta name="apple-mobile-web-app-capable" content="yes">
 <style>#vslogin{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:20px;background:linear-gradient(rgba(3,30,48,.55),rgba(3,30,48,.75)),url(pool.jpg) 0 50%/auto 160px repeat;font-family:Barlow,system-ui,sans-serif}
 .vsl-card{width:min(380px,100%);background:var(--bg,#0c1418);color:var(--ink,#eef3f5);border-radius:18px;padding:22px 20px;box-shadow:0 10px 40px rgba(0,0,0,.4)}
 .vsl-logo{width:84px;display:block;margin:0 auto 4px;filter:invert(1)}@media (prefers-color-scheme:light){.vsl-logo{filter:none}}
@@ -251,9 +251,9 @@ details.ses>summary::after{display:none}
 h4.sec{margin:14px 0 4px;font:600 15px Barlow,sans-serif}
 .br{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.4fr);gap:10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;min-height:42px;padding:4px 2px}
 .bre{font-weight:600}.br .t{font-size:17px}.brs{display:flex;gap:6px;align-items:baseline;justify-content:flex-end;flex-wrap:wrap;text-align:right}
-.nb{position:sticky;top:45px;z-index:4;display:flex;align-items:center;gap:6px;background:var(--water);color:#fff;margin:0 calc(-1*max(4vw,14px)) 0;padding:6px max(4vw,14px) 8px}
-.back{border:0;background:none;color:#fff;font-size:30px;line-height:1;min-height:44px;min-width:40px;padding:0 6px 4px 0}
-.nbt{display:grid;min-width:0}.nbt b{font-size:17px;line-height:1.2;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.nbt span{font-size:13px;opacity:.9;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nb{position:sticky;top:45px;z-index:4;display:flex;align-items:center;gap:6px;background:linear-gradient(100deg,#0b3f5e 0%,#12658f 45%,var(--water) 100%);color:#fff;margin:0 calc(-1*max(4vw,14px)) 0;padding:2px max(4vw,14px) 3px;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.back{border:0;background:none;color:#fff;font-size:28px;font-weight:700;line-height:1;min-height:38px;min-width:34px;padding:0 4px 4px 0}
+.nbt{display:grid;min-width:0}.nbt b{font-size:16.5px;font-weight:800;letter-spacing:.2px;line-height:1.15;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.nbt span{font-size:12px;font-weight:600;opacity:.85;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .nbt .st-done,.nbt .st-now,.nbt .st-wait{color:#ffd77a}
 .mcard{display:grid;gap:3px;width:100%;text-align:left;background:var(--wtint);border:0;border-radius:14px;padding:12px 14px;margin-bottom:10px}
 .mcard b{font-size:17px;line-height:1.2}.mdate{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
@@ -329,7 +329,7 @@ details.arch{margin-top:12px}details.arch summary{cursor:pointer;padding:6px 0}
 .ni b{font-size:15px}.nb2{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ni .small{font-size:12px}
 .hmr{display:flex;align-items:center;gap:10px}.hm .cav{width:36px;height:36px;font-size:14px}.hm .cmid{flex:1;min-width:0;display:grid}.hm .cmid b{font-size:15px}.hm .nb2{-webkit-line-clamp:1}.hm .cside{display:grid;justify-items:end;gap:2px}
-.mtog{margin-left:auto;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:36px;height:36px;min-height:36px;padding:0;font-size:16px;flex:none}
+.mtog{margin-left:auto;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:30px;height:30px;min-height:30px;padding:0;font-size:16px;flex:none}
 .mmenu{margin:0 calc(-1*max(4vw,14px)) 6px;padding:0 max(4vw,14px);background:color-mix(in srgb,var(--water) 8%,var(--bg));border-bottom:1px solid var(--line);box-shadow:0 6px 10px -8px rgba(0,0,0,.4)}
 .mmenu .mrow2{min-height:50px;padding:6px 2px}.mmenu .mrow2 b{font-size:15px}.mmenu .mrow2 .small{font-size:12px}.mmenu .mrow2 .ic{width:22px;height:22px}
 .mdrop{border-bottom:1px solid var(--line);padding:4px 0 10px}.mmenu .mdrop:last-child{border-bottom:0}.mmenu .mrow2.cur b{color:var(--water)}.mmenu .mrow2:last-child{border-bottom:0}
@@ -1364,5 +1364,5 @@ let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame((
 render();
 }
 </script>
-</body>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body>
 </html>
