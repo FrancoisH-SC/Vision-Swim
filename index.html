@@ -332,7 +332,7 @@ details.arch{margin-top:12px}details.arch summary{cursor:pointer;padding:6px 0}
 .mtog{margin-left:auto;border:0;background:rgba(255,255,255,.18);color:#fff;border-radius:50%;width:36px;height:36px;min-height:36px;padding:0;font-size:16px;flex:none}
 .mmenu{margin:0 calc(-1*max(4vw,14px)) 6px;padding:0 max(4vw,14px);background:color-mix(in srgb,var(--water) 8%,var(--bg));border-bottom:1px solid var(--line);box-shadow:0 6px 10px -8px rgba(0,0,0,.4)}
 .mmenu .mrow2{min-height:50px;padding:6px 2px}.mmenu .mrow2 b{font-size:15px}.mmenu .mrow2 .small{font-size:12px}.mmenu .mrow2 .ic{width:22px;height:22px}
-.mmenu .mrow2.cur b{color:var(--water)}.mmenu .mrow2:last-child{border-bottom:0}
+.mdrop{border-bottom:1px solid var(--line);padding:4px 0 10px}.mmenu .mdrop:last-child{border-bottom:0}.mmenu .mrow2.cur b{color:var(--water)}.mmenu .mrow2:last-child{border-bottom:0}
 .top .wrap{padding-top:10px;padding-bottom:6px}.top h1{font-size:26px}.top p{display:none}
 main{padding-top:12px}
 </style>
@@ -555,7 +555,8 @@ function render(){
   const nb=app.querySelector('.nb');
   if(m&&nb&&!nb.querySelector('.mtog')&&!app.querySelector('#mymeet')){
     nb.insertAdjacentHTML('beforeend',`<button class="mtog" aria-label="${UI.mm?'Hide':'Show'} meet menu" aria-expanded="${!!UI.mm}">${UI.mm?'▴':'▾'}</button>`);
-    if(UI.mm)nb.insertAdjacentHTML('afterend',meetMenu(m,r.v));
+    if(UI.mm){nb.insertAdjacentHTML('afterend',meetMenu(m,r.v));const mm=nb.nextElementSibling,cur=mm&&mm.querySelector('.mrow2.cur');
+      if(cur){const box=document.createElement('div');box.className='mdrop';let n=mm.nextSibling;while(n){const nx=n.nextSibling;box.appendChild(n);n=nx}cur.after(box)}}
     const tog=()=>{UI.mm=!UI.mm;try{const h=history.state;if(h&&h.vs)history.replaceState({...h,vs:snap()},'')}catch{}render()};nb.querySelector('.mtog').onclick=tog;const t=nb.querySelector('.nbt');t.style.cursor='pointer';t.onclick=tog;
   }
   app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>go(JSON.parse(el.dataset.go)));
