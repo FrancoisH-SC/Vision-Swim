@@ -525,7 +525,7 @@ $('#t-meets').onclick=()=>setTab('meets');$('#t-swimmers').onclick=()=>setTab('s
 function toast(msg){const n=document.createElement('div');n.textContent=msg;n.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-size:14px';document.body.appendChild(n);setTimeout(()=>n.remove(),3200)}
 
 /* ---------- navigation (Meet Mobile style: list → meet → sessions → events → event → swim) ---------- */
-function go(r){UI.r=r;UI.ptab=null;UI.mm=false;push();render();try{window.scrollTo(0,0)}catch{}}
+function go(r){UI.r=r;UI.ptab=null;UI.mm=r.v==='meet';push();render();try{window.scrollTo(0,0)}catch{}}
 function parentOf(r){
   switch(r.v){case 'meet':return {v:'list',past:r.past};case 'sessions':case 'swimmers':case 'psych':case 'timing':case 'chat':case 'info':case 'manage':return {v:'meet',m:r.m};
   case 'session':return {v:'sessions',m:r.m};case 'event':return {v:'sessions',m:r.m};case 'swimmer':return {v:'sessions',m:r.m,sw:1};
@@ -554,10 +554,11 @@ function render(){
   const b=$('#nback');if(b)b.onclick=navBack;
   const nb=app.querySelector('.nb');
   if(m&&nb&&!nb.querySelector('.mtog')&&!app.querySelector('#mymeet')){
+    if(r.v!=='meet')UI.mm=true;
     nb.insertAdjacentHTML('beforeend',`<button class="mtog" aria-label="${UI.mm?'Hide':'Show'} meet menu" aria-expanded="${!!UI.mm}">${UI.mm?'▴':'▾'}</button>`);
     if(UI.mm){nb.insertAdjacentHTML('afterend',meetMenu(m,r.v));const mm=nb.nextElementSibling,cur=mm&&mm.querySelector('.mrow2.cur');
       if(cur){const box=document.createElement('div');box.className='mdrop';let n=mm.nextSibling;while(n){const nx=n.nextSibling;box.appendChild(n);n=nx}cur.after(box)}}
-    const tog=()=>{UI.mm=!UI.mm;try{const h=history.state;if(h&&h.vs)history.replaceState({...h,vs:snap()},'')}catch{}render()};nb.querySelector('.mtog').onclick=tog;const t=nb.querySelector('.nbt');t.style.cursor='pointer';t.onclick=tog;
+    const tog=()=>{if(UI.mm&&r.v!=='meet'){UI.r={v:'meet',m:m.id};UI.mm=false;push();render();return}UI.mm=!UI.mm;try{const h=history.state;if(h&&h.vs)history.replaceState({...h,vs:snap()},'')}catch{}render()};nb.querySelector('.mtog').onclick=tog;const t=nb.querySelector('.nbt');t.style.cursor='pointer';t.onclick=tog;
   }
   app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>go(JSON.parse(el.dataset.go)));
 }
