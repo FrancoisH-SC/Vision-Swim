@@ -46,9 +46,9 @@
     add:async d=>{const id=Date.now().toString(36)+Math.random().toString(36).slice(2,8);await doc(col+'/'+id).set(d);return {id}},
     onSnapshot:(cb,onErr)=>{(subs[col]??=[]).push(cb);ensureChannel();if(maps[col])setTimeout(()=>cb(snap(col)),0);else load(col).catch(e=>onErr&&onErr(err(e)));return()=>{subs[col]=(subs[col]||[]).filter(f=>f!==cb)}}})};
   const user={canEdit:async()=>isCoach,can:async()=>true,id:async()=>session?.user?.id||null,
-    profiles:async ids=>{const {data}=await sb.from('members').select('id,name').in('id',ids);return Object.fromEntries((data||[]).map(r=>[r.id,{name:r.name}]))},
+    profiles:async ids=>{ids=(ids||[]).filter(x=>/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x));if(!ids.length)return {};const {data}=await sb.from('members').select('id,name,email').in('id',ids);return Object.fromEntries((data||[]).map(r=>[r.id,{name:r.name||(r.email||'').split('@')[0]}]))},
     search:async q=>{q=String(q||'').trim();if(q.length<2)return [];const {data}=await sb.from('members').select('id,name,email').or(`name.ilike.%${q.replace(/[%,()]/g,'')}%,email.ilike.%${q.replace(/[%,()]/g,'')}%`).limit(8);return (data||[]).map(r=>({id:r.id,name:`${r.name} (${r.email})`}))}};
-  window.VS={use:async name=>{await getSession();if(name==='db'){if(isCoach===false){const {data}=await sb.rpc('is_coach');isCoach=!!data}window.VS_EMAIL=(session?.user?.email||'').toLowerCase();return db}
+  window.VS={use:async name=>{await getSession();if(name==='db'){if(isCoach===false){const {data}=await sb.rpc('is_coach');isCoach=!!data}window.VS_EMAIL=(session?.user?.email||'').toLowerCase();window.VS_NAME=session?.user?.user_metadata?.name||'';return db}
       if(name==='user'){const {data}=await sb.rpc('is_coach');isCoach=!!data;window.VS_EMAIL=(session?.user?.email||'').toLowerCase();return user}return null},
     signOut:()=>sb.auth.signOut(),
     bulkSet:async rows=>{for(let i=0;i<rows.length;i+=200){const {error}=await sb.from('docs').upsert(rows.slice(i,i+200));if(error)throw err(error)}Object.keys(maps).forEach(c=>load(c))}};

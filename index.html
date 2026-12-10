@@ -480,7 +480,7 @@ function renderHome(app){
   ${S.news.slice(0,3).map(n=>`<button class="ni" data-news="${esc(n.id)}"><b>${esc(n.title)}</b><span class="nb2">${esc(n.body||'')}</span><span class="small">${esc(new Date(n.ts).toLocaleDateString([], {month:'short',day:'numeric'}))}</span></button>`).join('')||'<p class="small" style="margin:4px 0 2px">No news yet.</p>'}
 </div>
   <div class="news" id="hmsg" role="button" tabindex="0"><div class="nh"><b>Messages</b><span class="chev">›</span></div>
-  ${convs.map(c=>`<button class="ni hm" data-hm="${c.k}:${esc(c.id)}"><span class="hmr">${c.logo?'<span class="cav clogo"><img src="logo.png" alt=""></span>':cavHtml(c.id,c.av,c.ph)}<span class="cmid"><b>${esc(c.name)}</b><span class="nb2">${esc(names[c.l.uid]||(c.l.coach?'Coach':c.k==='d'?'Family':'Team'))}: ${esc(c.l.text)}</span></span><span class="cside"><span class="small">${esc(new Date(c.l.ts).toDateString()===new Date().toDateString()?tclock(c.l.ts):new Date(c.l.ts).toLocaleDateString([], {month:'short',day:'numeric'}))}</span>${c.u?`<span class="ub">${c.u}</span>`:''}</span></span></button>`).join('')||'<p class="small" style="margin:4px 0 2px">No recent messages.</p>'}</div>
+  ${convs.map(c=>`<button class="ni hm" data-hm="${c.k}:${esc(c.id)}"><span class="hmr">${c.logo?'<span class="cav clogo"><img src="logo.png" alt=""></span>':cavHtml(c.id,c.av,c.ph)}<span class="cmid"><b>${esc(c.name)}</b><span class="nb2">${esc(names[c.l.uid]||c.l.name||(c.l.coach?'Coach':c.k==='d'?'Family':'Team'))}: ${esc(c.l.text)}</span></span><span class="cside"><span class="small">${esc(new Date(c.l.ts).toDateString()===new Date().toDateString()?tclock(c.l.ts):new Date(c.l.ts).toLocaleDateString([], {month:'short',day:'numeric'}))}</span>${c.u?`<span class="ub">${c.u}</span>`:''}</span></span></button>`).join('')||'<p class="small" style="margin:4px 0 2px">No recent messages.</p>'}</div>
   <button class="mcard hrec" id="hrec"><span class="hrr">${ico('trophy')}<b>Team records</b><span class="chev">›</span></span><span class="small">Fastest Vision Swim times and team rankings</span></button></div></div>`;
   $('#hrec').onclick=openRecords;
   if(next)$('#hnext').onclick=()=>{UI.tab='meets';UI.r={v:'meet',m:next.id};UI.mm=true;tabAria();push();render();try{window.scrollTo(0,0)}catch{}};
@@ -914,7 +914,7 @@ function renderChats(app){
   if(UI.chat){renderChat(app,UI.chat,navBack);return}
   const defs=chatDefs().filter(relChat);const live=defs.filter(c=>!c.past),past=defs.filter(c=>c.past);
   const row=c=>{const ms=chatMsgs(c.id);const l=ms.at(-1);const u=unread(c.id);
-    return `<button class="crow" data-chat="${esc(c.id)}">${chatPhoto(c)?'<span class="cav clogo"><img src="logo.png" alt=""></span>':cavHtml(c.id,c.kind==='meet'?'M':initials(c.name),'')}<span class="cmid"><b>${esc(c.name)}</b><span class="small">${l?`${esc(names[l.uid]||(l.coach?'Coach':'Team'))}: ${esc(l.text)}`:c.kind==='meet'?'Meet group · created automatically':'No messages yet'}</span></span><span class="cside"><span class="small">${l?esc(tclock(l.ts)):''}</span>${u?`<span class="ub">${u}</span>`:''}</span></button>`};
+    return `<button class="crow" data-chat="${esc(c.id)}">${chatPhoto(c)?'<span class="cav clogo"><img src="logo.png" alt=""></span>':cavHtml(c.id,c.kind==='meet'?'M':initials(c.name),'')}<span class="cmid"><b>${esc(c.name)}</b><span class="small">${l?`${esc(names[l.uid]||l.name||(l.coach?'Coach':'Team'))}: ${esc(l.text)}`:c.kind==='meet'?'Meet group · created automatically':'No messages yet'}</span></span><span class="cside"><span class="small">${l?esc(tclock(l.ts)):''}</span>${u?`<span class="ub">${u}</span>`:''}</span></button>`};
   app.innerHTML=`<div class="bar"><h2>Chats</h2>${coach?'<button class="btn-s" id="newG">+ Group</button>':''}</div>${live.map(row).join('')}
   ${past.length?`<details class="arch"><summary class="small">Past meet chats (${past.length})</summary>${past.map(row).join('')}</details>`:''}`;
   app.querySelectorAll('[data-chat]').forEach(b=>b.onclick=()=>{UI.chat=b.dataset.chat;push();render();try{window.scrollTo(0,document.body.scrollHeight)}catch{}});
@@ -931,7 +931,7 @@ function renderChat(app,id,onBack){
     ${canWrite?`<form id="cform" class="composer"><div id="replyto"></div><div class="crow2"><input id="ctext" maxlength="2000" placeholder="Message" aria-label="Message" autocomplete="off"><button class="btn-p send" aria-label="Send">Send</button></div></form>`:'<p class="small">You can read this chat. A coach can give you Contributor access to post.</p>'}`;
     $('#nback').onclick=onBack;
     if(canWrite)$('#cform').onsubmit=async ev=>{ev.preventDefault();const t=$('#ctext').value.trim();if(!t)return;$('#ctext').value='';const rp=UI.replyTo;UI.replyTo=null;$('#replyto').innerHTML='';
-      const d={chat:id,uid:me||'',text:t,ts:Date.now(),coach};if(id.startsWith('meet-'))d.meetId=id.slice(5);if(rp)d.reply={id:rp.id,text:rp.text.slice(0,120),uid:rp.uid,coach:!!rp.coach};
+      const d={chat:id,uid:me||'',name:myName(),text:t,ts:Date.now(),coach};if(id.startsWith('meet-'))d.meetId=id.slice(5);if(rp)d.reply={id:rp.id,text:rp.text.slice(0,120),uid:rp.uid,name:names[rp.uid]||rp.name||'',coach:!!rp.coach};
       try{await db.collection('messages').add(d)}catch(x){toast(x.code==='quota_exceeded'?'Message storage is full.':'Not sent: '+x.code)}};
   }
   fillChat(id);
@@ -943,9 +943,9 @@ function fillChat(id){
   if(coach&&pin)$('#unpin').onclick=async()=>{try{await db.doc('chats/'+id).set({...(S.chats[id]||{}),pinned:null})}catch(x){toast('Could not unpin: '+x.code)}};
   let lastDay='';
   box.innerHTML=ms.map(x=>{const day=new Date(x.ts).toDateString();const sep=day!==lastDay?`<div class="dsep"><span>${esc(new Date(x.ts).toLocaleDateString([], {month:'long',day:'numeric'}))}</span></div>`:'';lastDay=day;
-    const mine=x.uid&&x.uid===me;const nm=names[x.uid]||(x.coach?'Coach':'Team member');
+    const mine=x.uid&&x.uid===me;const nm=names[x.uid]||x.name||(x.coach?'Coach':'Team member');
     const rx=Object.entries(x.reactions||{}).filter(([,u])=>u.length).map(([e,u])=>`<button class="rx${u.includes(me)?' on':''}" data-rx="${esc(x.id)}" data-e="${esc(e)}">${esc(e)} ${u.length}</button>`).join('');
-    return sep+`<div class="tm${mine?' mine':''}">${mine?'':cavHtml(x.uid||nm,initials(nm),photoOfUid(x.uid),'sm')}<div class="tb" data-msg="${esc(x.id)}">${mine?'':`<b class="tn" style="color:${hue(x.uid||nm)}">${esc(nm)}${x.coach?' · Coach':''}</b>`}${x.reply?`<div class="tq"><b>${esc(names[x.reply.uid]||(x.reply.coach?'Coach':'Team member'))}</b><span>${esc(x.reply.text)}</span></div>`:''}<div class="tt">${esc(x.text)}</div>${rx?`<div class="rxs">${rx}</div>`:''}<span class="ts">${esc(tclock(x.ts))}</span></div></div>`}).join('')||'<p class="small" style="text-align:center;padding:30px 0">No messages yet. Say hello.</p>';
+    return sep+`<div class="tm${mine?' mine':''}">${mine?'':cavHtml(x.uid||nm,initials(nm),photoOfUid(x.uid),'sm')}<div class="tb" data-msg="${esc(x.id)}">${mine?'':`<b class="tn" style="color:${hue(x.uid||nm)}">${esc(nm)}${x.coach?' · Coach':''}</b>`}${x.reply?`<div class="tq"><b>${esc(names[x.reply.uid]||x.reply.name||(x.reply.coach?'Coach':'Team member'))}</b><span>${esc(x.reply.text)}</span></div>`:''}<div class="tt">${esc(x.text)}</div>${rx?`<div class="rxs">${rx}</div>`:''}<span class="ts">${esc(tclock(x.ts))}</span></div></div>`}).join('')||'<p class="small" style="text-align:center;padding:30px 0">No messages yet. Say hello.</p>';
   box.querySelectorAll('[data-msg]').forEach(el=>el.onclick=ev=>{if(ev.target.closest('.rx'))return;msgActions(id,ms.find(x=>x.id===el.dataset.msg))});
   box.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>react(ms.find(x=>x.id===b.dataset.rx),b.dataset.e));
   if(atBottom){box.dataset.init='1';requestAnimationFrame(()=>se.scrollTop=se.scrollHeight)}
@@ -957,14 +957,15 @@ function msgActions(id,x){if(!x)return;const mine=x.uid&&x.uid===me;
   openDlg(`<div class="acts">${['👍','❤️','🔥','😂','🙏'].map(e=>`<button class="rxb" data-e="${e}">${e}</button>`).join('')}</div>
    ${canWrite?'<button class="arow" id="aReply">Reply</button>':''}<button class="arow" id="aCopy">Copy text</button>${coach?'<button class="arow" id="aPin">Pin message</button>':''}${mine||coach?'<button class="arow warn" id="aDel">Delete</button>':''}<button class="arow" id="aX">Cancel</button>`);
   $('#dlgBody').querySelectorAll('.rxb').forEach(b=>b.onclick=()=>{closeDlg();react(x,b.dataset.e)});
-  if($('#aReply'))$('#aReply').onclick=()=>{closeDlg();UI.replyTo=x;$('#replyto').innerHTML=`<div class="tq rp"><b>Replying to ${esc(names[x.uid]||(x.coach?'Coach':'Team member'))}</b><span>${esc(x.text)}</span><button type="button" class="lnk" id="rpx">✕</button></div>`;$('#rpx').onclick=()=>{UI.replyTo=null;$('#replyto').innerHTML=''};$('#ctext').focus()};
+  if($('#aReply'))$('#aReply').onclick=()=>{closeDlg();UI.replyTo=x;$('#replyto').innerHTML=`<div class="tq rp"><b>Replying to ${esc(names[x.uid]||x.name||(x.coach?'Coach':'Team member'))}</b><span>${esc(x.text)}</span><button type="button" class="lnk" id="rpx">✕</button></div>`;$('#rpx').onclick=()=>{UI.replyTo=null;$('#replyto').innerHTML=''};$('#ctext').focus()};
   $('#aCopy').onclick=async()=>{closeDlg();try{await navigator.clipboard.writeText(x.text);toast('Copied')}catch{toast('Copy not allowed here')}};
   if($('#aPin'))$('#aPin').onclick=async()=>{closeDlg();try{await db.doc('chats/'+id).set({...(S.chats[id]||{}),pinned:{id:x.id,text:x.text}})}catch(err){toast('Could not pin: '+err.code)}};
   if($('#aDel'))$('#aDel').onclick=async()=>{closeDlg();try{await db.doc('messages/'+x.id).delete()}catch(err){toast('Could not delete: '+err.code)}};
   $('#aX').onclick=closeDlg;
 }
 function viewChat(m,v){renderChat($('#app'),'meet-'+m.id,navBack)}
-async function resolveNames(ids){ids=[...new Set(ids.filter(id=>id&&!names[id]))];if(!ids.length||!U?.profiles)return;try{const ps=await U.profiles(ids);ids.forEach(id=>names[id]=ps?.[id]?.name||'')}catch{}}
+function myName(){return names[me]||window.VS_NAME||''}
+async function resolveNames(ids){ids=[...new Set(ids.filter(id=>id&&!names[id]))];if(!ids.length||!U?.profiles)return;try{const ps=await U.profiles(ids);ids.forEach(id=>{if(ps?.[id]?.name)names[id]=ps[id].name})}catch{}}
 
 /* ---------- contact sheet ---------- */
 function phoneOf(sw){const pr=S.prof['sw-'+sw?.id];if(pr?.phone)return pr.phone;return (sw?.parents||[]).find(p=>p.phone)?.phone||sw?.phone||''}
@@ -980,12 +981,12 @@ function renderDM(first){
   if(!canSeeThread(id)){openDlg(`<div class="dmh"><h3>Message</h3><button class="lnk" id="dclose">Close</button></div><p>Messages with ${esc(famLabel(sw))} are only open to coaches and that family. Ask a coach to link your account to ${esc(sw.first||sw.name)}.</p>`);$('#dclose').onclick=closeDlg;return}
   const ms=S.msgs2.filter(x=>x.thread===id).sort((a,b)=>a.ts-b.ts);
   openDlg(`<div class="dmh"><h3>${esc(famLabel(sw))}</h3><button class="lnk" id="dclose">Close</button></div>
-   <div class="chat" id="dmc">${ms.map(x=>`<div class="msg${x.uid===me?' me':''}${x.coach?' co':''}"><div class="by"><span data-uid="${esc(x.uid)}">${esc(names[x.uid]||(x.coach?'Coach':'Family'))}</span> · ${esc(new Date(x.ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</div><div>${esc(x.text)}</div></div>`).join('')||'<p class="small">No messages yet.</p>'}</div>
+   <div class="chat" id="dmc">${ms.map(x=>`<div class="msg${x.uid===me?' me':''}${x.coach?' co':''}"><div class="by"><span data-uid="${esc(x.uid)}">${esc(names[x.uid]||x.name||(x.coach?'Coach':'Family'))}</span> · ${esc(new Date(x.ts).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}))}</div><div>${esc(x.text)}</div></div>`).join('')||'<p class="small">No messages yet.</p>'}</div>
    ${canWrite?`<form id="dmf" class="row"><input id="dmt" maxlength="1000" placeholder="Write a message" aria-label="Message"><button class="btn-p" style="flex:0 0 auto">Send</button></form>`:''}
    ${coach?`<details class="lk"><summary class="small">Family accounts that can see this (${(sw.familyUids||[]).length})</summary><div id="fl"></div><input id="fq" placeholder="Search a parent's name to link"><div id="fr"></div></details>`:''}`);
   const c=$('#dmc');c.scrollTop=c.scrollHeight;$('#dclose').onclick=closeDlg;
   if($('#dmt')){$('#dmt').value=keep;if(!first)$('#dmt').focus()}
-  if($('#dmf'))$('#dmf').onsubmit=async ev=>{ev.preventDefault();const t=$('#dmt').value.trim();if(!t)return;$('#dmt').value='';try{await db.collection('dms').add({thread:id,uid:me||'',text:t,ts:Date.now(),coach})}catch(x){toast('Not sent: '+x.code)}};
+  if($('#dmf'))$('#dmf').onsubmit=async ev=>{ev.preventDefault();const t=$('#dmt').value.trim();if(!t)return;$('#dmt').value='';try{await db.collection('dms').add({thread:id,uid:me||'',name:myName(),text:t,ts:Date.now(),coach})}catch(x){toast('Not sent: '+x.code)}};
   resolveNames(ms.map(x=>x.uid).concat(sw.familyUids||[])).then(()=>{document.querySelectorAll('#dmc [data-uid]').forEach(el=>{const n=names[el.dataset.uid];if(n)el.textContent=n});const fl=$('#fl');if(fl)fl.innerHTML=(sw.familyUids||[]).map(u=>`<div class="row" style="align-items:center"><span>${esc(names[u]||'Linked account')}</span><button class="lnk" data-unl="${esc(u)}">Remove</button></div>`).join('');
     document.querySelectorAll('[data-unl]').forEach(b=>b.onclick=async()=>{try{await db.doc('swimmers/'+id).update({familyUids:(sw.familyUids||[]).filter(u=>u!==b.dataset.unl)})}catch(x){toast('Could not save: '+x.code)}})});
   const fq=$('#fq');if(fq&&U?.search){let tm;fq.oninput=()=>{clearTimeout(tm);tm=setTimeout(async()=>{let hits=[];try{hits=await U.search(fq.value)||[]}catch{}
