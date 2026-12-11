@@ -949,7 +949,7 @@ function viewTiming(m,v){
   if(!coach)return;
   v.querySelectorAll('ol.slots').forEach(ol=>{const sid=ol.dataset.ses;const cur=()=>slotsFor(m,sid).slots.map(x=>({...x}));
     const commit=t=>{const li=t.closest('.slot');if(!li||!t.dataset.f)return;const sl=cur();const i=+li.dataset.i,f=t.dataset.f,val=t.value;if(!sl[i])return;const old=sl[i][f];if(val===old||(f!=='label'&&!val))return;sl[i][f]=val;
-      if(f==='end'&&sl[i+1]&&sl[i+1].start===old)sl[i+1].start=val;if(f==='start'&&sl[i-1]&&sl[i-1].end===old)sl[i-1].end=val;saveSlots(m,sid,sl)};
+      const nb=(j,ff)=>{const el=ol.querySelector(`.slot[data-i="${j}"] input[data-f="${ff}"]`);if(el)el.value=val};if(f==='end'&&sl[i+1]&&sl[i+1].start===old){sl[i+1].start=val;nb(i+1,'start')}if(f==='start'&&sl[i-1]&&sl[i-1].end===old){sl[i-1].end=val;nb(i-1,'end')}saveSlots(m,sid,sl)};
     let tmr=0;ol.addEventListener('input',ev=>{if(ev.target.type!=='time')return;clearTimeout(tmr);const t=ev.target;tmr=setTimeout(()=>commit(t),700)});
     ol.addEventListener('change',ev=>{clearTimeout(tmr);commit(ev.target)});
     ol.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const sl=cur();sl.splice(+b.dataset.del,1);saveSlots(m,sid,sl)});
