@@ -251,6 +251,7 @@ dialog h3{margin:0 0 8px;font-size:24px}
 .tfw{font-size:12px;font-style:italic;color:var(--mute);padding:0 6px 2px}.timg{-webkit-touch-callout:none;user-select:none}
 .rxmore{font-size:22px;color:var(--mute)}.rxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;max-height:38vh;overflow-y:auto;padding:6px 0 8px;border-bottom:1px solid var(--line)}.rxgrid[hidden]{display:none}.rxgrid .rxb{width:auto;height:44px;font-size:24px;border:0;background:none;padding:0;min-height:0}
 .rsc{border-bottom:1px solid var(--line);padding:10px 0}.rsh{display:flex;gap:10px;align-items:center}.rsm{flex:1;min-width:0;display:flex;flex-direction:column}.rsr{text-align:right;display:flex;flex-direction:column}.rst2{font:700 20px 'Barlow Condensed',sans-serif}.drop{color:#3fb97a;font-weight:700}.add{color:var(--mute)}.rst tr.rsec td{font-weight:800;font-size:11px;letter-spacing:.06em;color:var(--mute);padding-top:10px}.rst tr.me td{font-weight:800}.rsc .psfull{margin-top:6px}
+.splitf{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.splitf label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);flex:1}.splitf .row{margin-top:8px}
 .hln{margin:-4px 0 8px;text-align:center;font-size:12px;color:var(--mute)}
 .hled{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.hled label{font-size:11px;color:var(--mute)}.hled input{width:100%;font:700 18px "Barlow Condensed";text-align:center}.hled .row{grid-column:1/-1}
 .ptabs{margin:0 -10px 8px;padding:0 10px}
@@ -942,17 +943,23 @@ function viewTiming(m,v){
     <span class="fam">${coach?`<input value="${esc(s.label)}" data-f="label" aria-label="Family">`:`<button class="name" style="font-size:16px" data-cf="${esc(s.swimmerId||'')}">${esc(s.label)}</button>`}</span>
     ${coach?`<button data-del="${i}" aria-label="Remove shift">✕</button>`:''}</li>`).join('')||'<li class="small">No team swimmers in this session.</li>'}</ol>
    ${!ses.end?`<p class="small">This session's end time isn't set, so shifts can't be split yet.${coach?'':' A coach will add it.'}</p>${coach?`<div class="row"><input type="time" data-endfor="${esc(ses.id)}" aria-label="Session end time" style="max-width:160px"><button data-setend="${esc(ses.id)}">Set end time</button></div>`:''}`:''}
-   ${coach&&ses.end?`<div class="row"><button data-add="${esc(ses.id)}">+ Add shift</button>${custom?`<button data-reset="${esc(ses.id)}">Reset to automatic</button>`:''}</div>`:''}</div></details>`}).join('');
+   ${coach&&ses.end?`<div class="row"><button data-add="${esc(ses.id)}">+ Add shift</button>${slots.length>1?`<button data-split="${esc(ses.id)}">Split evenly</button>`:''}${custom?`<button data-reset="${esc(ses.id)}">Reset to automatic</button>`:''}</div>`:''}</div></details>`}).join('');
   v.querySelectorAll('[data-setend]').forEach(b=>b.onclick=async()=>{const val=v.querySelector(`[data-endfor="${b.dataset.setend}"]`).value;if(!val)return toast('Pick an end time');const sessions=m.sessions.map(x=>x.id===b.dataset.setend?{...x,end:val}:x);try{await db.doc('meets/'+m.id).update({sessions})}catch(e){toast('Could not save: '+e.code)}});
   v.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>contact(b.dataset.cf));
   if(!coach)return;
   v.querySelectorAll('ol.slots').forEach(ol=>{const sid=ol.dataset.ses;const cur=()=>slotsFor(m,sid).slots.map(x=>({...x}));
-    ol.addEventListener('change',ev=>{const li=ev.target.closest('.slot');if(!li)return;const sl=cur();sl[+li.dataset.i][ev.target.dataset.f]=ev.target.value;saveSlots(m,sid,sl)});
+    ol.addEventListener('change',ev=>{const li=ev.target.closest('.slot');if(!li)return;const sl=cur();const i=+li.dataset.i,f=ev.target.dataset.f,val=ev.target.value;const old=sl[i][f];sl[i][f]=val;
+      if(val&&f==='end'&&sl[i+1]&&sl[i+1].start===old)sl[i+1].start=val;if(val&&f==='start'&&sl[i-1]&&sl[i-1].end===old)sl[i-1].end=val;saveSlots(m,sid,sl)});
     ol.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{const sl=cur();sl.splice(+b.dataset.del,1);saveSlots(m,sid,sl)});
     ol.querySelectorAll('.handle').forEach(h=>h.addEventListener('pointerdown',ev=>startDrag(ev,ol,m,sid,cur)));
     ol.querySelectorAll('.handle').forEach(h=>h.addEventListener('keydown',ev=>{if(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown')return;ev.preventDefault();const i=+h.closest('.slot').dataset.i,j=i+(ev.key==='ArrowUp'?-1:1);const sl=cur();if(j<0||j>=sl.length)return;swapFam(sl,i,j);saveSlots(m,sid,sl)}));
   });
   v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const sid=b.dataset.add;const ses=m.sessions.find(x=>x.id===sid);const sl=slotsFor(m,sid).slots.map(x=>({...x}));const st=sl.length?sl.at(-1).end:ses.start;sl.push({swimmerId:'',label:'New family',start:st,end:hhmm(Math.min(hm(st)+30,hm(ses.end)+60))});saveSlots(m,sid,sl)});
+  v.querySelectorAll('[data-split]').forEach(b=>b.onclick=()=>{const sid=b.dataset.split;const sl=slotsFor(m,sid).slots.map(x=>({...x}));const row=b.closest('.row');if(row.nextElementSibling?.classList.contains('splitf'))return;
+    row.insertAdjacentHTML('afterend',`<div class="splitf"><b>Split ${sl.length} shifts evenly</b><div class="row"><label>From<input type="time" class="spa" value="${esc(sl[0].start)}"></label><label>To<input type="time" class="spb" value="${esc(sl.at(-1).end)}"></label></div><div class="row"><button class="btn-p spgo">Apply</button><button class="spx">Cancel</button></div></div>`);
+    const f=row.nextElementSibling;f.querySelector('.spx').onclick=()=>f.remove();
+    f.querySelector('.spgo').onclick=()=>{const av=f.querySelector('.spa').value,zv=f.querySelector('.spb').value,a=hm(av),z=hm(zv);if(!av||!zv||z<=a)return toast('Pick a start before the end');
+      const len=(z-a)/sl.length;sl.forEach((x,i)=>{x.start=hhmm(Math.round(a+i*len));x.end=hhmm(Math.round(a+(i+1)*len))});saveSlots(m,sid,sl);toast(`${sl.length} shifts of ${Math.round(len)} min`)}});
   v.querySelectorAll('details[data-tso]').forEach(d=>d.addEventListener('toggle',()=>{UI.tso??={};UI.tso[d.dataset.tso]=d.open}));
   v.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{if(!confirm('Replace these shifts with automatic ones? Your custom times for this session will be lost.'))return;try{await db.doc(`timing/${m.id}__${b.dataset.reset}`).delete()}catch(e){toast('Could not reset: '+e.code)}});
 }
