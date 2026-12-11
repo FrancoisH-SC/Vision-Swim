@@ -958,11 +958,12 @@ function viewTiming(m,v){
     ol.querySelectorAll('.handle').forEach(h=>h.addEventListener('keydown',ev=>{if(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown')return;ev.preventDefault();const i=+h.closest('.slot').dataset.i,j=i+(ev.key==='ArrowUp'?-1:1);const sl=cur();if(j<0||j>=sl.length)return;swapFam(sl,i,j);saveSlots(m,sid,sl)}));
   });
   v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const sid=b.dataset.add;const ses=m.sessions.find(x=>x.id===sid);const sl=slotsFor(m,sid).slots.map(x=>({...x}));const st=sl.length?sl.at(-1).end:ses.start;sl.push({swimmerId:'',label:'New family',start:st,end:hhmm(Math.min(hm(st)+30,hm(ses.end)+60))});saveSlots(m,sid,sl)});
-  v.querySelectorAll('[data-split]').forEach(b=>b.onclick=()=>{const sid=b.dataset.split;const sl=slotsFor(m,sid).slots.map(x=>({...x}));const row=b.closest('.row');if(row.nextElementSibling?.classList.contains('splitf'))return;
-    row.insertAdjacentHTML('afterend',`<div class="splitf"><b>Split ${sl.length} shifts evenly</b><div class="row"><label>From<input type="time" class="spa" value="${esc(sl[0].start)}"></label><label>To<input type="time" class="spb" value="${esc(sl.at(-1).end)}"></label></div><div class="row"><button class="btn-p spgo">Apply</button><button class="spx">Cancel</button></div></div>`);
-    const f=row.nextElementSibling;f.querySelector('.spx').onclick=()=>f.remove();
-    f.querySelector('.spgo').onclick=()=>{const av=f.querySelector('.spa').value,zv=f.querySelector('.spb').value,a=hm(av),z=hm(zv);if(!av||!zv||z<=a)return toast('Pick a start before the end');
-      const len=(z-a)/sl.length;sl.forEach((x,i)=>{x.start=hhmm(Math.round(a+i*len));x.end=hhmm(Math.round(a+(i+1)*len))});saveSlots(m,sid,sl);toast(`${sl.length} shifts of ${Math.round(len)} min`)}});
+  v.querySelectorAll('[data-split]').forEach(b=>b.onclick=()=>{const sid=b.dataset.split;const sl=slotsFor(m,sid).slots.map(x=>({...x}));if(sl.length<2)return;
+    const ol=v.querySelector(`ol.slots[data-ses="${sid}"]`);const ins=ol?[...ol.querySelectorAll('input[type=time]')]:[];
+    const av=(ins.find(x=>x.dataset.f==='start')?.value)||sl[0].start,zv=(ins.filter(x=>x.dataset.f==='end').at(-1)?.value)||sl.at(-1).end;const a=hm(av),z=hm(zv);
+    if(!av||!zv||z<=a)return toast('The first start must be before the last end');
+    const len=(z-a)/sl.length;sl.forEach((x,i)=>{x.start=hhmm(Math.round(a+i*len));x.end=hhmm(Math.round(a+(i+1)*len))});
+    ins.forEach(x=>{const i=+x.closest('.slot').dataset.i;if(sl[i])x.value=sl[i][x.dataset.f]});saveSlots(m,sid,sl);toast(`Split ${clock(a)}–${clock(z)} into ${sl.length} shifts of ${Math.round(len)} min`)});
   v.querySelectorAll('details[data-tso]').forEach(d=>d.addEventListener('toggle',()=>{UI.tso??={};UI.tso[d.dataset.tso]=d.open}));
   v.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{if(!confirm('Replace these shifts with automatic ones? Your custom times for this session will be lost.'))return;try{await db.doc(`timing/${m.id}__${b.dataset.reset}`).delete()}catch(e){toast('Could not reset: '+e.code)}});
 }
