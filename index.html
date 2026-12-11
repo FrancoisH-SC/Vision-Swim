@@ -237,6 +237,10 @@ dialog h3{margin:0 0 8px;font-size:24px}
 .stats .q-ok{color:#b6f5cd}
 .chips3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;text-align:center;font:700 17px "Barlow Condensed"}
 .chips3 span{background:var(--wtint);color:var(--water);border-radius:8px;padding:6px}
+.chips3 .hlc{background:var(--wtint);color:var(--water);border-radius:8px;padding:6px;border:1px dashed currentColor;font:inherit;cursor:pointer;min-height:0}
+.cola{color:var(--gold,#e0a83a);font-weight:800;margin-left:1px}
+.hln{margin:-4px 0 8px;text-align:center;font-size:12px;color:var(--mute)}
+.hled{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.hled label{font-size:11px;color:var(--mute)}.hled input{width:100%;font:700 18px "Barlow Condensed";text-align:center}.hled .row{grid-column:1/-1}
 .ptabs{margin:0 -10px 8px;padding:0 10px}
 .fig.sm{min-height:150px}
 .spl{font-size:14px;margin-bottom:10px}.spl td{padding:4px 6px}
@@ -737,6 +741,21 @@ function qualShort(sw,code,s,course){
 function dayOf(m,e){const ses=(m.sessions||[]).find(x=>x.id===e.s);return ses?.date?['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][pd(ses.date).getDay()]:''}
 
 /* ---------- entry panel: swim details, stopwatch, progress, notes ---------- */
+function hlCan(en){return coach||(canWrite&&en.hlBy!=='coach'&&mySids().includes(en.swimmerId))}
+function hlBlock(en,data){const can=hlCan(en),T=can?'button':'span',a=can?' class="hlc" data-hl':'';
+  const note=en.hlBy==='coach'?'<p class="hln">✓ Confirmed by coach</p>':can&&en.heat==null?'<p class="hln">Tap to enter heat and lane</p>':en.hlBy==='family'&&coach?'<p class="hln">Entered by family · tap to change</p>':'';
+  return `<div class="chips3" id="hlv"><${T}${a}><small>HEAT PLACE</small>${esc(data.hplace||'–')}</${T}><${T}${a}><small>HEAT</small>${en.heat??'–'}</${T}><${T}${a}><small>LANE</small>${en.lane??'–'}</${T}></div>${note}`}
+function bindHL(m,en,pm){const v=$('#hlv');if(!v||!hlCan(en))return;
+  v.querySelectorAll('[data-hl]').forEach(b=>b.onclick=()=>{const data=en.data||{};
+    v.outerHTML=`<div class="hled" id="hle"><label>Heat place<input id="hp" inputmode="numeric" value="${esc(data.hplace||'')}"></label><label>Heat<input id="hh" inputmode="numeric" value="${esc(en.heat??'')}"></label><label>Lane<input id="hn" inputmode="numeric" value="${esc(en.lane??'')}"></label>
+      <div class="row"><button class="btn-p" id="hsv">Save</button><button id="hcx">Cancel</button></div></div>`;
+    const hn=$('.hln');if(hn)hn.remove();$('#hh').focus();
+    $('#hcx').onclick=()=>bindPanel(m,en,pm);
+    $('#hsv').onclick=async()=>{const n=x=>{const t=$(x).value.trim();return t===''?null:/^\d{1,3}$/.test(t)?+t:NaN};const h=n('#hh'),l=n('#hn'),hp=$('#hp').value.trim();
+      if(Number.isNaN(h)||Number.isNaN(l)||(l!=null&&(l<0||l>10)))return toast('Heat and lane should be numbers');
+      if(hp&&!/^\d{1,2}$/.test(hp))return toast('Heat place should be a number');
+      const up={heat:h,lane:l,hlBy:coach?'coach':'family',data:{...(en.data||{}),hplace:hp}};
+      try{await db.doc('entries/'+en.id).update(up);Object.assign(en,up);toast('Saved');bindPanel(m,en,pm)}catch(x){toast('Could not save: '+(x.code||x.message))}}})}
 let SW={run:false,t0:0,acc:0,laps:[],raf:0,entry:null};
 function bindPanel(m,en,pm){
   const p=$('#panel');const e=pm[en.n];const sw=S.swimmers[en.swimmerId]||{};const ag=agOf(sw.age||0),na=nextAg(ag);
@@ -746,9 +765,10 @@ function bindPanel(m,en,pm){
   const laps=(en.splits||[]).map((t,i,a)=>t-(a[i-1]||0));
   const tabs=[['details','Details'],['watch','Stopwatch'],['progress','Progress'],['notes',coach?'Coach notes':'Notes']];
   p.innerHTML=`<div class="stats"><div><small>PLACE</small><b>${esc(data.place||'–')}</b></div><div><small>FINAL</small><b>${esc(en.final||'–')}</b></div><div><small>ENTRY</small><b>${en.seed?esc(en.seed)+(en.seedC==='L'?'L':''):b?fmt(b.s):'NT'}</b></div><div><small>DROP</small><b class="${drop!=null&&drop<0?'q-ok':''}">${drop==null?'–':(drop<0?'−':'+')+fmt(Math.abs(drop))}</b></div></div>
-   <div class="chips3"><span><small>HEAT PLACE</small>${esc(data.hplace||'–')}</span><span><small>HEAT</small>${en.heat??'–'}</span><span><small>LANE</small>${en.lane??'–'}</span></div>
+   ${hlBlock(en,data)}
    <nav class="sub ptabs">${tabs.map(([k,l])=>`<button data-pt="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</nav><div id="pv"></div>`;
   p.querySelectorAll('[data-pt]').forEach(x=>x.onclick=()=>{UI.ptab=x.dataset.pt;bindPanel(m,en,pm)});
+  bindHL(m,en,pm);
   const pv=$('#pv');
   if(tab==='details'){
     pv.innerHTML=`${laps.length?`<h4>Splits</h4><div class="fig sm" id="sg"><svg></svg></div><table class="spl">${laps.map((l,i)=>`<tr><td>${dist(e.code)/laps.length*(i+1)}</td><td class="r t">${fmt(l)}</td><td class="r small">${fmt(en.splits[i])}</td></tr>`).join('')}</table>`:'<p class="small">No splits yet. Use the Stopwatch tab during the race.</p>'}
@@ -764,6 +784,8 @@ function bindPanel(m,en,pm){
     drawGraph($('#g'),sw,e.code,en.final?{t:en.final,d:m.end||m.start}:null);
   }else if(tab==='notes'){
     pv.innerHTML=coach?`<div class="form">
+    <label>Heat<input id="cht" inputmode="numeric" value="${esc(en.heat??'')}"></label>
+    <label>Lane<input id="cln" inputmode="numeric" value="${esc(en.lane??'')}"></label>
     <label>Final time<input id="cf" inputmode="decimal" placeholder="1:15.42" value="${esc(en.final||'')}"></label>
     <label>Place<input id="cp" inputmode="numeric" value="${esc(data.place||'')}"></label>
     <label>Heat place<input id="ch" inputmode="numeric" value="${esc(data.hplace||'')}"></label>
@@ -774,7 +796,7 @@ function bindPanel(m,en,pm){
     <label class="full">Notes<textarea id="cn" rows="3" placeholder="What worked, what to fix, what to tell them">${esc(en.notes||'')}</textarea></label>
     <div class="full"><button class="btn-p" id="csave">Save</button></div></div>`:`<p>${esc(en.notes||'No coach notes yet.')}</p>`;
     if(coach)$('#csave').onclick=async()=>{const f=$('#cf').value.trim();if(f&&sec(f)==null)return toast('Final time should look like 1:15.42');
-      try{await db.doc('entries/'+en.id).update({final:f,notes:$('#cn').value,data:{place:$('#cp').value,hplace:$('#ch').value,start:$('#cr').value,strokes:$('#cs').value,breakouts:$('#cb').value,turns:$('#ct').value}});toast('Saved')}catch(x){toast('Could not save: '+x.code)}};
+      try{const hv=$('#cht').value.trim(),lv=$('#cln').value.trim();await db.doc('entries/'+en.id).update({heat:hv?+hv:null,lane:lv?+lv:null,hlBy:'coach',final:f,notes:$('#cn').value,data:{place:$('#cp').value,hplace:$('#ch').value,start:$('#cr').value,strokes:$('#cs').value,breakouts:$('#cb').value,turns:$('#ct').value}});toast('Saved')}catch(x){toast('Could not save: '+x.code)}};
   }else{
     const D=dist(e.code)||50;const opts=(D<=50?[25]:D<=100?[25,50]:[25,50,100]).filter(x=>x<D||D===25);
     if(SW.entry!==en.id)SW={run:false,t0:0,acc:0,laps:[],tags:[],raf:0,entry:en.id,mode:SW.mode};
@@ -1178,7 +1200,7 @@ function sdifPreview(d,pre){
         await db.doc('swimmers/'+sid).update({times})}
       let ne=0;if(to){const pm=planMap(S.meets[to]);const ents=meetEntries(to);
         for(const r of ok.concat(rows.filter(r=>r.sid&&r.time==null&&r.dq))){const en=ents.find(e=>e.swimmerId===r.sid&&(e.n===r.n||pm[e.n]?.code===r.code));
-          const up={final:r.time!=null?fmt(r.time):'DQ',heat:r.heat??en?.heat??null,lane:r.lane??en?.lane??null,data:{...(en?.data||{}),place:r.place||null},...(r.splits.length>1?{splits:r.splits.map(v=>+v.toFixed(2))}:{})};
+          const up={final:r.time!=null?fmt(r.time):'DQ',heat:r.heat??en?.heat??null,lane:r.lane??en?.lane??null,...(r.heat!=null?{hlBy:'coach'}:{}),data:{...(en?.data||{}),place:r.place||null},...(r.splits.length>1?{splits:r.splits.map(v=>+v.toFixed(2))}:{})};
           if(en)await db.doc('entries/'+en.id).update(up);else{await db.collection('entries').add({meetId:to,swimmerId:r.sid,n:r.n,...up});ne++}}}
       closeDlg();toast(`Imported ${ok.length} swims${to?'':' to profiles'}`)}catch(e){btn.disabled=false;btn.textContent='Try again';toast('Could not save: '+(e.code||e.message))}};
 }
@@ -1270,28 +1292,31 @@ function meetForm(m){
 /* ---------- team records and rankings ---------- */
 const RG=[['8U','8 & Under',0,8],['9-10','9-10',9,10],['11-12','11-12',11,12],['13-14','13-14',13,14],['15-16','15-16',15,16],['17-18','17-18',17,99]];
 const rgOf=a=>(RG.find(g=>a>=g[2]&&a<=g[3])||RG[0])[0];
-const EVORDER=['50 FR','100 FR','200 FR','500 FR','1000 FR','1650 FR','50 BK','100 BK','200 BK','50 BR','100 BR','200 BR','50 FL','100 FL','200 FL','100 IM','200 IM','400 IM'];
+const EVORDER=['50 FR','100 FR','200 FR','400 FR','500 FR','1000 FR','1650 FR','50 BK','100 BK','200 BK','50 BR','100 BR','200 BR','50 FL','100 FL','200 FL','100 IM','200 IM','400 IM'];
 function recCands(course,g,sex,code){
   const out=[];const st=(S.records[`${course}-${g}-${sex}`]?.rows||[]).filter(x=>x.code===code);
-  st.forEach(x=>out.push({s:sec(x.t),t:x.t,name:x.name,age:x.age,d:x.date,std:x.std,meet:x.meet,src:'rec'}));
+  st.forEach(x=>out.push({s:sec(x.t),t:x.t,name:x.name,age:x.age,d:x.date,std:x.std,meet:x.meet,src:'rec',cola:!!x.cola}));
   Object.entries(S.swimmers).forEach(([id,sw])=>{if(sw.sex!==sex||rgOf(sw.age||0)!==g)return;const h=(sw.times?.[code]||[]).filter(x=>(x.c||'Y')===course);let b=null;h.forEach(x=>{const v=sec(x.t);if(v!=null&&(!b||v<b.s))b={s:v,t:x.t,d:x.d,m:x.m}});
     if(!b)return;const dup=out.find(o=>o.src==='rec'&&o.name===sw.name&&Math.abs(o.s-b.s)<.005);if(dup)return;
     const mi=course==='Y'?motInfo(sex,agOf(sw.age),code,b.s):{};out.push({s:b.s,t:fmt(b.s),name:sw.name,age:sw.age,d:b.d,std:mi.level||'',meet:b.m,src:'roster',id})});
-  return out.filter(o=>o.s!=null).sort((a,b)=>a.s-b.s);
+  const r=out.filter(o=>o.s!=null).sort((a,b)=>a.s-b.s);let v=0;r.forEach(o=>{o.rank=o.cola?v+1:++v});return r;
 }
+const recNm=o=>esc(o.name)+(o.cola?'<sup class="cola">*</sup>':'');
+const COLANOTE='<p class="small"><sup class="cola">*</sup> Swam for COLA, before the club became Vision Swim. A COLA swim shares its spot with the Vision Swim swimmer ranked there.</p>';
 function renderRecords(app){
   const R=UI.rec||(UI.rec={course:'Y',g:'9-10',sex:'F',ev:null});const gl=RG.find(x=>x[0]===R.g)[1];const sx=R.sex==='F'?'Girls':'Boys';
   if(R.ev){const c=recCands(R.course,R.g,R.sex,R.ev);
     app.innerHTML=`${navbar(`${esc(R.ev.split(' ')[0])} ${esc(STROKE[R.ev.split(' ')[1]])} · ${esc(gl)} ${sx}`,'Team ranking · '+(R.course==='Y'?'short course yards':'long course meters'))}
-    ${c.map((o,i)=>`<div class="rk${i===0?' rk1':''}"><span class="rn">${i+1}</span><span class="cmid"><b>${esc(o.name)}</b><span class="small">age ${esc(o.age||'')} · ${esc(o.d?dshort(o.d):'')}${o.meet?' · '+esc(o.meet):''}</span></span><span class="rt"><span class="t">${esc(o.t)}</span>${o.std?`<span class="lvl">${esc(o.std)}</span>`:''}</span></div>`).join('')||'<div class="empty">No times yet.</div>'}
-    <p class="small">Current swimmers are ranked by their best time, in their current age group.</p>`;
+    ${c.map(o=>`<div class="rk${o.rank===1?' rk1':''}"><span class="rn">${o.rank}</span><span class="cmid"><b>${recNm(o)}</b><span class="small">age ${esc(o.age||'')} · ${esc(o.d?dshort(o.d):'')}${o.meet?' · '+esc(o.meet):''}</span></span><span class="rt"><span class="t">${esc(o.t)}</span>${o.std?`<span class="lvl">${esc(o.std)}</span>`:''}</span></div>`).join('')||'<div class="empty">No times yet.</div>'}
+    <p class="small">Current swimmers are ranked by their best time, in their current age group.</p>${c.some(o=>o.cola)?COLANOTE:''}`;
     $('#nback').onclick=navBack;return}
-  const rows=EVORDER.map(code=>{const c=recCands(R.course,R.g,R.sex,code);if(!c.length)return '';const o=c[0];const st=c.find(x=>x.src==='rec');const isNew=o.src==='roster'&&st&&o.s<st.s;
-    return `<button class="rrow" data-ev="${esc(code)}"><span class="rev">${esc(code.split(' ')[0])} <span class="small">${esc(STROKE[code.split(' ')[1]])}</span></span><span class="t">${esc(o.t)}</span><span class="cmid"><b>${esc(o.name)}</b><span class="small">${esc(o.age||'')} · ${o.d?esc(MON[pd(o.d).getMonth()]+' ’'+o.d.slice(2,4)):''}${isNew?' · <span class="q-ok">new record</span>':''}</span></span><span class="rstd">${o.std?`<span class="lvl">${esc(o.std)}</span>`:''}<span class="chev">›</span></span></button>`}).join('');
+  let anyCola=false;const rows=EVORDER.map(code=>{const c=recCands(R.course,R.g,R.sex,code);if(!c.length)return '';const vis=c.filter(x=>!x.cola),top=c.filter(x=>x.rank===1).filter((x,i,A)=>A.findIndex(y=>!!y.cola===!!x.cola)===i);if(top.some(x=>x.cola))anyCola=true;
+    return top.map(o=>{const st=vis.find(x=>x.src==='rec');const isNew=o.src==='roster'&&st&&o.s<st.s;
+    return `<button class="rrow" data-ev="${esc(code)}"><span class="rev">${esc(code.split(' ')[0])} <span class="small">${esc(STROKE[code.split(' ')[1]])}</span></span><span class="t">${esc(o.t)}</span><span class="cmid"><b>${recNm(o)}</b><span class="small">${esc(o.age||'')} · ${o.d?esc(MON[pd(o.d).getMonth()]+' ’'+o.d.slice(2,4)):''}${isNew?' · <span class="q-ok">new record</span>':''}</span></span><span class="rstd">${o.std?`<span class="lvl">${esc(o.std)}</span>`:''}<span class="chev">›</span></span></button>`}).join('')}).join('');
   app.innerHTML=`${navbar('Team records','Fastest Vision Swim times · tap an event for the full ranking')}
   <div class="bar" style="flex-wrap:wrap"><div class="seg"><button data-sx="F" aria-pressed="${R.sex==='F'}">Girls</button><button data-sx="M" aria-pressed="${R.sex==='M'}">Boys</button></div><div class="seg"><button data-co="Y" aria-pressed="${R.course==='Y'}">Yards</button><button data-co="L" aria-pressed="${R.course==='L'}">Meters</button></div></div>
   <div class="chips">${RG.map(g=>`<button class="chip" data-g="${g[0]}" aria-pressed="${R.g===g[0]}">${g[1]}</button>`).join('')}</div>
-  <h3 class="hsec">${esc(gl)} ${sx} · ${R.course==='Y'?'Short course':'Long course'}</h3>${rows||'<div class="empty">No times in this age group yet.</div>'}`;
+  <h3 class="hsec">${esc(gl)} ${sx} · ${R.course==='Y'?'Short course':'Long course'}</h3>${rows||'<div class="empty">No times in this age group yet.</div>'}${anyCola?COLANOTE:''}`;
   $('#nback').onclick=navBack;
   app.querySelectorAll('[data-sx]').forEach(b=>b.onclick=()=>{R.sex=b.dataset.sx;render()});
   app.querySelectorAll('[data-co]').forEach(b=>b.onclick=()=>{R.course=b.dataset.co;render()});
