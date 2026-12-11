@@ -239,6 +239,10 @@ dialog h3{margin:0 0 8px;font-size:24px}
 .chips3 span{background:var(--wtint);color:var(--water);border-radius:8px;padding:6px}
 .chips3 .hlc{background:var(--wtint);color:var(--water);border-radius:8px;padding:6px;border:1px dashed currentColor;font:inherit;cursor:pointer;min-height:0}
 .cola{color:var(--gold,#e0a83a);font-weight:800;margin-left:1px}
+.aprow{display:flex;gap:18px;flex-wrap:wrap;padding:14px 4px 6px}
+.aptile{display:flex;flex-direction:column;align-items:center;gap:6px;width:68px;background:none;border:0;padding:0;color:inherit;text-decoration:none;font:inherit;min-height:0}
+.apic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}.apic svg{width:34px;height:34px}
+.apadd{border:1.5px dashed var(--mute);box-shadow:none;color:var(--mute)}.apl{font-size:11.5px;text-align:center;line-height:1.2}
 .hln{margin:-4px 0 8px;text-align:center;font-size:12px;color:var(--mute)}
 .hled{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.hled label{font-size:11px;color:var(--mute)}.hled input{width:100%;font:700 18px "Barlow Condensed";text-align:center}.hled .row{grid-column:1/-1}
 .ptabs{margin:0 -10px 8px;padding:0 10px}
@@ -586,11 +590,13 @@ function meetItems(m){
   const items=[['sessions','cal','Events',`Schedule, heats and our ${n} swimmers`],['psych','trophy','Psych sheet',`Our ${ents.length} swims ranked by seed`],['timing','clock','Timing','Parent timing shifts'],['chat','chat','Meet chat',mu?`${mu} new`:msgs?`${msgs} message${msgs===1?'':'s'}`:'Group chat for this meet'],['info','info','Meet info','Warm-ups, rules and venue']];
   if(coach)items.push(['manage','gear','Manage','Edit meet, entries and cuts']);return items}
 const SECOF={sessions:'sessions',session:'sessions',event:'sessions',swimmers:'sessions',swimmer:'sessions',swim:'sessions',psych:'psych',timing:'timing',chat:'chat',info:'info',manage:'manage'};
-function mmUrl(){const ua=navigator.userAgent;if(/android/i.test(ua))return 'intent://#Intent;package=com.active.aps.meetmobile;S.browser_fallback_url='+encodeURIComponent('https://play.google.com/store/apps/details?id=com.active.aps.meetmobile')+';end';return 'https://apps.apple.com/app/id422154977'}
+const APPS=[{k:'mm',name:'Meet Mobile',pkg:'com.active.aps.meetmobile',ios:'https://apps.apple.com/app/id422154977',bg:'#0b4fa0',glyph:'<circle cx="16.5" cy="8" r="2.2" fill="#fff"/><path d="M4 14.5l6-4.5 3.5 2.6 3-2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 18.5c2 1.4 4 1.4 6 0s4-1.4 6 0 4 1.4 6 0" stroke="#f5b335" stroke-width="2" fill="none" stroke-linecap="round"/>'}];
+function appUrl(a){return /android/i.test(navigator.userAgent)?`intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${a.pkg};end`:a.ios}
 function liveRows(m){const lu=/^https:\/\//.test(m.liveUrl||'')?m.liveUrl:'';
-  return `${lu?`<a class="mrow2" href="${esc(lu)}" target="_blank" rel="noopener">${ico('live')}<span><b>Live results</b><span class="small">Host's results page, updated during the meet</span></span><span class="chev">↗</span></a>`:''}
-  ${coach?`<button class="mrow2" data-liveurl="${esc(m.id)}">${ico('live')}<span><b>${lu?'Change':'Add'} live results link</b><span class="small">${lu?esc(lu.replace(/^https:\/\//,'').slice(0,40)):'Paste the host’s live results web address'}</span></span><span class="chev">›</span></button>`:''}
-  <a class="mrow2" href="${esc(mmUrl())}" target="_blank" rel="noopener">${ico('phone')}<span><b>Meet Mobile</b><span class="small">Live heats and results in the Meet Mobile app</span></span><span class="chev">↗</span></a>`}
+  const tile=(href,bg,g,label,ext='')=>`<a class="aptile" href="${esc(href)}"${ext}><span class="apic" style="background:${bg}"><svg viewBox="0 0 24 24">${g}</svg></span><span class="apl">${label}</span></a>`;
+  return `<div class="aprow">${APPS.map(a=>tile(appUrl(a),a.bg,a.glyph,a.name)).join('')}
+  ${lu?tile(lu,'#c0392b','<circle cx="12" cy="12" r="2.2" fill="#fff"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>','Live results',' target="_blank" rel="noopener"'):''}
+  ${coach?`<button class="aptile" data-liveurl="${esc(m.id)}"><span class="apic apadd"><svg viewBox="0 0 24 24"><path d="M12 6v12M6 12h12" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span><span class="apl">${lu?'Edit link':'Results link'}</span></button>`:''}</div>`}
 document.addEventListener('click',async ev=>{const b=ev.target.closest('[data-liveurl]');if(!b||!coach)return;const m=S.meets[b.dataset.liveurl];if(!m)return;
   const v=prompt('Live results web address (starts with https://). Leave blank to remove.',m.liveUrl||'');if(v==null)return;const u=v.trim();
   if(u&&!/^https:\/\/\S+$/.test(u))return toast('The address should start with https://');
