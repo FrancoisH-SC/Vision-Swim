@@ -249,6 +249,7 @@ dialog h3{margin:0 0 8px;font-size:24px}
 .pvtrack{display:flex;height:100%;will-change:transform}.pvs{flex:0 0 100%;display:grid;place-items:center;height:100%}.pvs .timg.pvi{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:0;margin:0;cursor:default;background:none;min-height:0;min-width:0}
 .pvnav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;background:#0006;color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:28px;line-height:40px;padding:0}.pvp{left:10px}.pvnx{right:10px}@media (pointer:coarse){.pvnav{display:none}}
 .tfw{font-size:12px;font-style:italic;color:var(--mute);padding:0 6px 2px}.timg{-webkit-touch-callout:none;user-select:none}
+.rxmore{font-size:22px;color:var(--mute)}.rxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;max-height:38vh;overflow-y:auto;padding:6px 0 8px;border-bottom:1px solid var(--line)}.rxgrid[hidden]{display:none}.rxgrid .rxb{width:auto;height:44px;font-size:24px;border:0;background:none;padding:0;min-height:0}
 .hln{margin:-4px 0 8px;text-align:center;font-size:12px;color:var(--mute)}
 .hled{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.hled label{font-size:11px;color:var(--mute)}.hled input{width:100%;font:700 18px "Barlow Condensed";text-align:center}.hled .row{grid-column:1/-1}
 .ptabs{margin:0 -10px 8px;padding:0 10px}
@@ -1016,9 +1017,10 @@ function fillChat(id){
 }
 async function react(x,e){if(!x||!canWrite||!me)return;const r=JSON.parse(JSON.stringify(x.reactions||{}));const u=new Set(r[e]||[]);u.has(me)?u.delete(me):u.add(me);r[e]=[...u];try{await db.doc('messages/'+x.id).update({reactions:r})}catch(err){toast('Could not react: '+err.code)}}
 function msgActions(id,x){if(!x)return;const mine=x.uid&&x.uid===me;
-  openDlg(`<div class="acts">${['👍','❤️','🔥','😂','🙏'].map(e=>`<button class="rxb" data-e="${e}">${e}</button>`).join('')}</div>
+  openDlg(`<div class="acts">${['👍','❤️','🔥','😂','👏'].map(e=>`<button class="rxb" data-e="${e}">${e}</button>`).join('')}<button class="rxb rxmore" id="rxMore" aria-label="More emojis">＋</button></div><div class="rxgrid" id="rxGrid" hidden>${EMO.map(e=>`<button class="rxb" data-e="${e}">${e}</button>`).join('')}</div>
    ${canWrite?'<button class="arow" id="aReply">Reply</button>':''}${canWrite&&(x.text||msgImgs(x).length)?`<button class="arow" id="aFwd">Forward${msgImgs(x).length>1?' photos':msgImgs(x).length?' photo':''}</button>`:''}${x.text?'<button class="arow" id="aCopy">Copy text</button>':''}${coach?'<button class="arow" id="aPin">Pin message</button>':''}${mine||coach?'<button class="arow warn" id="aDel">Delete</button>':''}<button class="arow" id="aX">Cancel</button>`);
-  $('#dlgBody').querySelectorAll('.rxb').forEach(b=>b.onclick=()=>{closeDlg();react(x,b.dataset.e)});
+  $('#dlgBody').querySelectorAll('.rxb[data-e]').forEach(b=>b.onclick=()=>{closeDlg();react(x,b.dataset.e)});
+  $('#rxMore').onclick=()=>{const g=$('#rxGrid');g.hidden=!g.hidden};
   if($('#aReply'))$('#aReply').onclick=()=>{closeDlg();UI.replyTo=x;$('#replyto').innerHTML=`<div class="tq rp"><b>Replying to ${esc(names[x.uid]||x.name||(x.coach?'Coach':'Team member'))}</b><span>${esc(x.text||(msgImgs(x).length?'📷 Photo':''))}</span><button type="button" class="lnk" id="rpx">✕</button></div>`;$('#rpx').onclick=()=>{UI.replyTo=null;$('#replyto').innerHTML=''};$('#ctext').focus()};
   if($('#aCopy'))$('#aCopy').onclick=async()=>{closeDlg();try{await navigator.clipboard.writeText(x.text);toast('Copied')}catch{toast('Copy not allowed here')}};
   if($('#aPin'))$('#aPin').onclick=async()=>{closeDlg();try{await db.doc('chats/'+id).set({...(S.chats[id]||{}),pinned:{id:x.id,text:x.text||(msgImgs(x).length>1?'📷 Photos':'📷 Photo')}})}catch(err){toast('Could not pin: '+err.code)}};
@@ -1032,7 +1034,7 @@ function fwdPick(from,x,only){const cs=chatDefs().filter(relChat).filter(c=>!c.p
   $('#dlgBody').querySelectorAll('[data-fw]').forEach(b=>b.onclick=async()=>{const to=b.dataset.fw;closeDlg();
     const d={chat:to,uid:me||'',name:myName(),text:x.text||'',ts:Date.now(),coach,fwd:{name:names[x.uid]||x.name||(x.coach?'Coach':'Team member')}};const im=only||msgImgs(x);if(im.length)d.imgs=im;if(only)d.text='';if(to.startsWith('meet-'))d.meetId=to.slice(5);
     try{await db.collection('messages').add(d);toast('Forwarded to '+chatName(to))}catch(err){toast('Could not forward: '+err.code)}})}
-const EMO='😀 😂 🥰 😍 😎 🤩 😅 😉 🙂 😮 😢 😭 😤 🤔 🙌 👏 👍 👎 🙏 💪 ❤️ 💙 🖤 🤍 🔥 ⭐ 🎉 🏆 🥇 🥈 🥉 🏊 🏊‍♀️ 🏊‍♂️ 💦 🌊 ⏱️ ✅ ❌ 👀 💯 🚗 🍕 ☀️ 🌧️'.split(' ');
+const EMO='😀 😃 😄 😁 😆 😂 🤣 😊 🙂 😉 😍 🥰 😘 😎 🤩 🥳 😅 😇 🤗 🤭 😮 😲 😳 🥹 😢 😭 😤 😡 🤯 😱 🤔 🫡 😴 🤪 😜 🙃 🙌 👏 👍 👎 👊 ✊ 🤞 ✌️ 🤙 👌 🫶 🙏 💪 🦾 👀 🧠 ❤️ 🧡 💛 💚 💙 💜 🖤 🤍 💖 💯 🔥 ⭐ 🌟 ✨ ⚡ 🎉 🎊 🏆 🥇 🥈 🥉 🏅 🎖️ 👑 🏊 🏊‍♀️ 🏊‍♂️ 🤽 💦 🌊 🐬 🦈 🐟 ⏱️ ⏰ 📸 📣 📍 🚗 🚌 ✅ ❌ ⚠️ 🍕 🍔 🌮 🍩 🍪 🥤 🍉 🍌 ☀️ 🌤️ 🌧️ ❄️ 🎂 🎁 🎈 🙈 🐐 🚀 💤'.split(' ');
 function bindComposerExtras(){
   const ep=$('#emop');ep.innerHTML=EMO.map(e=>`<button type="button">${e}</button>`).join('');
   $('#cemo').onclick=()=>{ep.hidden=!ep.hidden};
