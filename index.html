@@ -545,7 +545,7 @@ $('#t-meets').onclick=()=>setTab('meets');$('#t-swimmers').onclick=()=>setTab('s
 function toast(msg){const n=document.createElement('div');n.textContent=msg;n.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-size:14px';document.body.appendChild(n);setTimeout(()=>n.remove(),3200)}
 
 /* ---------- navigation (Meet Mobile style: list → meet → sessions → events → event → swim) ---------- */
-function go(r){UI.r=r;UI.ptab=null;UI.mm=r.v==='meet';push();render();try{window.scrollTo(0,0)}catch{}}
+function go(r){UI.r=r;UI.ptab=null;UI.tso={};UI.mm=r.v==='meet';push();render();try{window.scrollTo(0,0)}catch{}}
 function parentOf(r){
   switch(r.v){case 'meet':return {v:'list',past:r.past};case 'sessions':case 'swimmers':case 'psych':case 'results':case 'timing':case 'chat':case 'info':case 'manage':return {v:'meet',m:r.m};
   case 'session':return {v:'sessions',m:r.m};case 'event':return {v:'sessions',m:r.m};case 'swimmer':return {v:'sessions',m:r.m,sw:1};
@@ -936,7 +936,7 @@ function viewTiming(m,v){
   if(!(m.sessions||[]).length){v.innerHTML='<div class="empty">Timing shifts are built automatically once the session times and heat sheet are loaded.</div>';return}
   v.innerHTML=`${coach?'<p class="small" style="margin-top:12px">Drag ≡ to swap families; edit times, add or remove shifts.</p>':'<div style="height:10px"></div>'}`+
   m.sessions.map(ses=>{const {custom,slots}=slotsFor(m,ses.id);const myS=new Set(coach?[]:mySids());const myF=new Set([...myS].map(id=>famLabel(S.swimmers[id])));const isMine=x=>myS.has(x.swimmerId)||myF.has(x.label);const mineHere=slots.some(isMine);
-   return `<details class="ses${mineHere?' myses':''}" open><summary><span>${mineHere?'<span class="mystar" title="You\'re timing this session" aria-label="You are timing this session">★</span> ':''}${esc(ses.name)}</span><span class="small">${clock(hm(ses.start))}${ses.end?' – '+clock(hm(ses.end)):''} · ${slots.length} shift${slots.length===1?'':'s'}${custom?' · edited':''}</span></summary><div style="padding:0 12px 12px">${ses.tm?`<p class="tminfo"><b>Our timing chair:</b> ${esc(ses.tm)}</p>`:''}
+   return `<details class="ses${mineHere?' myses':''}"${(UI.tso||{})[ses.id]?' open':''} data-tso="${esc(ses.id)}"><summary><span>${mineHere?'<span class="mystar" title="You\'re timing this session" aria-label="You are timing this session">★</span> ':''}${esc(ses.name)}</span><span class="small">${clock(hm(ses.start))}${ses.end?' – '+clock(hm(ses.end)):''} · ${slots.length} shift${slots.length===1?'':'s'}${custom?' · edited':''}</span></summary><div style="padding:0 12px 12px">${ses.tm?`<p class="tminfo"><b>Our timing chair:</b> ${esc(ses.tm)}</p>`:''}
    <ol class="slots" data-ses="${esc(ses.id)}">${slots.map((s,i)=>`<li class="slot${isMine(s)?' myslot':''}${coach?'':' ro'}" data-i="${i}">${coach?'<span class="handle" aria-label="Drag to reorder" role="button" tabindex="0">≡</span>':`<span class="num" style="text-align:center;color:var(--mute)">${i+1}</span>`}
     <span class="tm">${coach?`<input type="time" value="${esc(s.start)}" data-f="start" aria-label="Start"> – <input type="time" value="${esc(s.end)}" data-f="end" aria-label="End">`:`<b>${coach?'':rng(hm(s.start),hm(s.end))}</b>`}</span>
     <span class="fam">${coach?`<input value="${esc(s.label)}" data-f="label" aria-label="Family">`:`<button class="name" style="font-size:16px" data-cf="${esc(s.swimmerId||'')}">${esc(s.label)}</button>`}</span>
@@ -953,6 +953,7 @@ function viewTiming(m,v){
     ol.querySelectorAll('.handle').forEach(h=>h.addEventListener('keydown',ev=>{if(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown')return;ev.preventDefault();const i=+h.closest('.slot').dataset.i,j=i+(ev.key==='ArrowUp'?-1:1);const sl=cur();if(j<0||j>=sl.length)return;swapFam(sl,i,j);saveSlots(m,sid,sl)}));
   });
   v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const sid=b.dataset.add;const ses=m.sessions.find(x=>x.id===sid);const sl=slotsFor(m,sid).slots.map(x=>({...x}));const st=sl.length?sl.at(-1).end:ses.start;sl.push({swimmerId:'',label:'New family',start:st,end:hhmm(Math.min(hm(st)+30,hm(ses.end)+60))});saveSlots(m,sid,sl)});
+  v.querySelectorAll('details[data-tso]').forEach(d=>d.addEventListener('toggle',()=>{UI.tso??={};UI.tso[d.dataset.tso]=d.open}));
   v.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{if(!confirm('Replace these shifts with automatic ones? Your custom times for this session will be lost.'))return;try{await db.doc(`timing/${m.id}__${b.dataset.reset}`).delete()}catch(e){toast('Could not reset: '+e.code)}});
 }
 function swapFam(sl,i,j){const a={swimmerId:sl[i].swimmerId,label:sl[i].label};sl[i].swimmerId=sl[j].swimmerId;sl[i].label=sl[j].label;sl[j].swimmerId=a.swimmerId;sl[j].label=a.label}
