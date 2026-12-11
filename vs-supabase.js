@@ -50,6 +50,10 @@
     search:async q=>{q=String(q||'').trim();if(q.length<2)return [];const {data}=await sb.from('members').select('id,name,email').or(`name.ilike.%${q.replace(/[%,()]/g,'')}%,email.ilike.%${q.replace(/[%,()]/g,'')}%`).limit(8);return (data||[]).map(r=>({id:r.id,name:`${r.name} (${r.email})`}))}};
   window.VS={use:async name=>{await getSession();if(name==='db'){if(isCoach===false){const {data}=await sb.rpc('is_coach');isCoach=!!data}window.VS_EMAIL=(session?.user?.email||'').toLowerCase();window.VS_NAME=session?.user?.user_metadata?.name||'';return db}
       if(name==='user'){const {data}=await sb.rpc('is_coach');isCoach=!!data;window.VS_EMAIL=(session?.user?.email||'').toLowerCase();return user}return null},
+    photos:(()=>{const sig=new Map();return {
+      upload:async b=>{const p=`${session.user.id}/${Date.now().toString(36)}${Math.random().toString(36).slice(2,7)}.jpg`;const {error}=await sb.storage.from('chat').upload(p,b,{contentType:'image/jpeg',cacheControl:'31536000'});if(error)throw err(error);return p},
+      urls:async ps=>{const need=[...new Set(ps)].filter(p=>!sig.has(p));if(need.length){const {data}=await sb.storage.from('chat').createSignedUrls(need,7*86400);(data||[]).forEach(r=>{if(r.signedUrl)sig.set(r.path,r.signedUrl)})}return Object.fromEntries(ps.map(p=>[p,sig.get(p)]))},
+      remove:async ps=>{if(ps.length)await sb.storage.from('chat').remove(ps)}}})(),
     signOut:()=>sb.auth.signOut(),
     bulkSet:async rows=>{for(let i=0;i<rows.length;i+=200){const {error}=await sb.from('docs').upsert(rows.slice(i,i+200));if(error)throw err(error)}Object.keys(maps).forEach(c=>load(c))}};
 })();

@@ -243,6 +243,11 @@ dialog h3{margin:0 0 8px;font-size:24px}
 .aptile{display:flex;flex-direction:column;align-items:center;gap:6px;width:68px;background:none;border:0;padding:0;color:inherit;text-decoration:none;font:inherit;min-height:0}
 .apic{width:56px;height:56px;border-radius:16px;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}.apic svg{width:34px;height:34px}
 .apadd{border:1.5px dashed var(--mute);box-shadow:none;color:var(--mute)}.apl{font-size:11.5px;text-align:center;line-height:1.2}
+.alb{display:flex;flex-direction:column;gap:2px;width:min(300px,62vw);border-radius:10px;overflow:hidden;margin:2px 0 4px}.arow2{display:flex;gap:2px}.arow2 .timg.at{flex:1 1 0;min-width:0;width:100%;height:150px;max-height:none;object-fit:cover;border-radius:0;margin:0;background:#0003}.arow2.r1 .timg.at{height:190px}.arow2.r3 .timg.at{height:100px}.tb:has(.alb){padding:4px 4px 5px}.tb:has(.alb) .tn,.tb:has(.alb) .tt,.tb:has(.alb) .ts{padding:0 6px}.timg:not([src]){min-height:120px;min-width:160px;background:#0003}
+.pendb{margin:4px 0 6px}.pendh{display:flex;gap:12px;align-items:center;font-size:13px}.pendh b{flex:1}.pends{display:flex;gap:6px;overflow-x:auto;padding:6px 0 2px}.pend{position:relative;flex:none}.pend img{width:64px;height:64px;object-fit:cover;border-radius:8px;display:block}.pend button{position:absolute;top:-4px;right:-4px;width:22px;height:22px;min-height:0;padding:0;border-radius:50%;border:0;background:#000c;color:#fff;font-size:12px;line-height:22px}
+#pv{position:fixed;inset:0;z-index:100;background:#000;display:flex;flex-direction:column;overflow:hidden;touch-action:pan-y pinch-zoom}#pv .pvtop{position:absolute;top:0;left:0;right:0;z-index:2;display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 10px) 14px 10px;background:linear-gradient(#000a,#0000);color:#fff;font-size:14px}#pv #pvn{flex:1;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#pv #pvx{background:none;border:0;color:#fff;font-size:22px;min-height:0;padding:4px 6px}
+.pvtrack{display:flex;height:100%;will-change:transform}.pvs{flex:0 0 100%;display:grid;place-items:center;height:100%}.pvs .timg.pvi{max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border-radius:0;margin:0;cursor:default;background:none;min-height:0;min-width:0}
+.pvnav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;background:#0006;color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:28px;line-height:40px;padding:0}.pvp{left:10px}.pvnx{right:10px}@media (pointer:coarse){.pvnav{display:none}}
 .hln{margin:-4px 0 8px;text-align:center;font-size:12px;color:var(--mute)}
 .hled{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.hled label{font-size:11px;color:var(--mute)}.hled input{width:100%;font:700 18px "Barlow Condensed";text-align:center}.hled .row{grid-column:1/-1}
 .ptabs{margin:0 -10px 8px;padding:0 10px}
@@ -351,7 +356,7 @@ main{padding-top:12px}main:has(>.wrap>.nb:first-child),main:has(>.nb:first-child
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script src="config.js?v=2"></script>
-<script src="vs-supabase.js?v=2"></script>
+<script src="vs-supabase.js?v=3"></script>
 <script>
 {
 /* ---------- reference data: USA Swimming 2024–2028 motivational standards, SCY, B→AAAA ---------- */
@@ -973,12 +978,13 @@ function renderChat(app,id,onBack){
   if(!same){
     app.innerHTML=`${navbar(esc(chatName(id)),id.startsWith('meet-')?'Meet group · families and coaches':id==='team'?'Everyone on the team':id.startsWith('site-')?'Families at this site':'Group')}
     <div id="pin"></div><div id="chatbox" data-id="${esc(id)}" class="tchat"></div>
-    ${canWrite?`<form id="cform" class="composer"><div id="replyto"></div><div id="emop" class="emop" hidden></div><div id="imgprev"></div><div class="crow2"><button type="button" class="cbtn" id="cemo" aria-label="Emoji">😊</button><button type="button" class="cbtn" id="cimg" aria-label="Add photo">📷</button><input type="file" id="cfile" accept="image/*" hidden><input id="ctext" maxlength="2000" placeholder="Message" aria-label="Message" autocomplete="off"><button class="btn-p send" aria-label="Send">Send</button></div></form>`:'<p class="small">You can read this chat. A coach can give you Contributor access to post.</p>'}`;
+    ${canWrite?`<form id="cform" class="composer"><div id="replyto"></div><div id="emop" class="emop" hidden></div><div id="imgprev"></div><div class="crow2"><button type="button" class="cbtn" id="cemo" aria-label="Emoji">😊</button><button type="button" class="cbtn" id="cimg" aria-label="Add photo">📷</button><input type="file" id="cfile" accept="image/*" multiple hidden><input id="ctext" maxlength="2000" placeholder="Message" aria-label="Message" autocomplete="off"><button class="btn-p send" aria-label="Send">Send</button></div></form>`:'<p class="small">You can read this chat. A coach can give you Contributor access to post.</p>'}`;
     $('#nback').onclick=onBack;
     if(coach){$('.nb').insertAdjacentHTML('beforeend','<button class="chmenu" id="chm" aria-label="Chat options">⋮</button>');$('#chm').onclick=()=>chatOptions(id)}
     if(canWrite){bindComposerExtras()}
-    if(canWrite)$('#cform').onsubmit=async ev=>{ev.preventDefault();const t=$('#ctext').value.trim();const img=UI.pendImg||'';if(!t&&!img)return;$('#ctext').value='';UI.pendImg=null;$('#imgprev').innerHTML='';$('#emop').hidden=true;const rp=UI.replyTo;UI.replyTo=null;$('#replyto').innerHTML='';
-      const d={chat:id,uid:me||'',name:myName(),text:t,ts:Date.now(),coach};if(img)d.img=img;if(id.startsWith('meet-'))d.meetId=id.slice(5);if(rp)d.reply={id:rp.id,text:(rp.text||(rp.img?'📷 Photo':'')).slice(0,120),uid:rp.uid,name:names[rp.uid]||rp.name||'',coach:!!rp.coach};
+    if(canWrite)$('#cform').onsubmit=async ev=>{ev.preventDefault();const t=$('#ctext').value.trim();const pend=UI.pend||[];if(UI.prep>0)return toast('Photos are still being prepared…');if(!t&&!pend.length)return;if(UI.sending)return;$('#ctext').value='';UI.pend=[];$('#imgprev').innerHTML='';let imgs=[];
+      if(pend.length){UI.sending=true;toast(pend.length>1?`Sending ${pend.length} photos…`:'Sending photo…');try{imgs=await Promise.all(pend.map(async q=>window.VS?.photos?'sp:'+await VS.photos.upload(q.blob):await blobToData(q.blob)))}catch(x){UI.sending=false;toast('Photos not sent: '+(x.code||x.message));return}finally{pend.forEach(q=>URL.revokeObjectURL(q.url))}UI.sending=false}$('#emop').hidden=true;const rp=UI.replyTo;UI.replyTo=null;$('#replyto').innerHTML='';
+      const d={chat:id,uid:me||'',name:myName(),text:t,ts:Date.now(),coach};if(imgs.length)d.imgs=imgs;if(id.startsWith('meet-'))d.meetId=id.slice(5);if(rp)d.reply={id:rp.id,text:(rp.text||(msgImgs(rp).length?'📷 Photo':'')).slice(0,120),uid:rp.uid,name:names[rp.uid]||rp.name||'',coach:!!rp.coach};
       try{await db.collection('messages').add(d)}catch(x){toast(x.code==='quota_exceeded'?'Message storage is full.':'Not sent: '+x.code)}};
   }
   fillChat(id);
@@ -993,11 +999,12 @@ function fillChat(id){
   box.innerHTML=ms.map((x,i)=>{const day=new Date(x.ts).toDateString();const cont=same(ms[i-1],x),more=same(x,ms[i+1]);const sep=day!==lastDay?`<div class="dsep"><span>${esc(new Date(x.ts).toLocaleDateString([], {month:'long',day:'numeric'}))}</span></div>`:'';lastDay=day;
     const mine=x.uid&&x.uid===me;const nm=names[x.uid]||x.name||(x.coach?'Coach':'Team member');
     const rx=Object.entries(x.reactions||{}).filter(([,u])=>u.length).map(([e,u])=>`<button class="rx${u.includes(me)?' on':''}" data-rx="${esc(x.id)}" data-e="${esc(e)}">${esc(e)} ${u.length}</button>`).join('');
-    return sep+`<div class="tm${mine?' mine':''}${cont?' cont':''}">${mine?'':more?'<span class="cavsp"></span>':cavHtml(x.uid||nm,initials(nm),photoOfUid(x.uid),'sm')}<div class="tb" data-msg="${esc(x.id)}">${mine||cont?'':`<b class="tn" style="color:${hue(x.uid||nm)}">${esc(nm)}${x.coach?' · Coach':''}</b>`}${x.reply?`<div class="tq"><b>${esc(names[x.reply.uid]||x.reply.name||(x.reply.coach?'Coach':'Team member'))}</b><span>${esc(x.reply.text)}</span></div>`:''}${x.img&&/^data:image\/(jpeg|png|webp);base64,/.test(x.img)?`<img class="timg" src="${x.img}" alt="Photo" data-iv="${esc(x.id)}">`:''}${x.text?`<div class="tt">${esc(x.text)}</div>`:''}${rx?`<div class="rxs">${rx}</div>`:''}<span class="ts">${esc(tclock(x.ts))}</span></div></div>`}).join('')||'<p class="small" style="text-align:center;padding:30px 0">No messages yet. Say hello.</p>';
-  box.querySelectorAll('[data-msg]').forEach(el=>el.onclick=ev=>{if(ev.target.closest('.rx'))return;if(ev.target.closest('.timg')){const mm=ms.find(x=>x.id===el.dataset.msg);openDlg(`<img class="imgv" src="${mm.img}" alt="Photo"><div class="row" style="justify-content:center;margin-top:8px"><button id="ivx">Close</button></div>`);$('#ivx').onclick=closeDlg;return}msgActions(id,ms.find(x=>x.id===el.dataset.msg))});
+    return sep+`<div class="tm${mine?' mine':''}${cont?' cont':''}">${mine?'':more?'<span class="cavsp"></span>':cavHtml(x.uid||nm,initials(nm),photoOfUid(x.uid),'sm')}<div class="tb" data-msg="${esc(x.id)}">${mine||cont?'':`<b class="tn" style="color:${hue(x.uid||nm)}">${esc(nm)}${x.coach?' · Coach':''}</b>`}${x.reply?`<div class="tq"><b>${esc(names[x.reply.uid]||x.reply.name||(x.reply.coach?'Coach':'Team member'))}</b><span>${esc(x.reply.text)}</span></div>`:''}${album(x)}${x.text?`<div class="tt">${esc(x.text)}</div>`:''}${rx?`<div class="rxs">${rx}</div>`:''}<span class="ts">${esc(tclock(x.ts))}</span></div></div>`}).join('')||'<p class="small" style="text-align:center;padding:30px 0">No messages yet. Say hello.</p>';
+  box.querySelectorAll('[data-msg]').forEach(el=>el.onclick=ev=>{if(ev.target.closest('.rx'))return;const ti=ev.target.closest('.timg');if(ti){openViewer(ms,el.dataset.msg,+ti.dataset.k||0);return}msgActions(id,ms.find(x=>x.id===el.dataset.msg))});
   box.querySelectorAll('[data-rx]').forEach(b=>b.onclick=()=>react(ms.find(x=>x.id===b.dataset.rx),b.dataset.e));
   box.querySelectorAll('.tb').forEach(tb=>{const tt=tb.querySelector('.tt');if(!tt||tb.querySelector('.rxs'))return;const h1=tt.offsetHeight;tt.classList.add('nosp');if(tt.offsetHeight<h1)tb.classList.add('tsb');else tt.classList.remove('nosp')});
   if(atBottom){box.dataset.init='1';requestAnimationFrame(()=>se.scrollTop=se.scrollHeight)}
+  fillPhotoSrc(box);
   markRead(id);
   resolveNames(ms.map(x=>x.uid).concat(ms.map(x=>x.reply?.uid))).then(()=>{if(ms.some(x=>x.uid&&names[x.uid]&&!box.dataset.named)){box.dataset.named='1';fillChat(id)}});
 }
@@ -1006,10 +1013,10 @@ function msgActions(id,x){if(!x)return;const mine=x.uid&&x.uid===me;
   openDlg(`<div class="acts">${['👍','❤️','🔥','😂','🙏'].map(e=>`<button class="rxb" data-e="${e}">${e}</button>`).join('')}</div>
    ${canWrite?'<button class="arow" id="aReply">Reply</button>':''}${x.text?'<button class="arow" id="aCopy">Copy text</button>':''}${coach?'<button class="arow" id="aPin">Pin message</button>':''}${mine||coach?'<button class="arow warn" id="aDel">Delete</button>':''}<button class="arow" id="aX">Cancel</button>`);
   $('#dlgBody').querySelectorAll('.rxb').forEach(b=>b.onclick=()=>{closeDlg();react(x,b.dataset.e)});
-  if($('#aReply'))$('#aReply').onclick=()=>{closeDlg();UI.replyTo=x;$('#replyto').innerHTML=`<div class="tq rp"><b>Replying to ${esc(names[x.uid]||x.name||(x.coach?'Coach':'Team member'))}</b><span>${esc(x.text||(x.img?'📷 Photo':''))}</span><button type="button" class="lnk" id="rpx">✕</button></div>`;$('#rpx').onclick=()=>{UI.replyTo=null;$('#replyto').innerHTML=''};$('#ctext').focus()};
+  if($('#aReply'))$('#aReply').onclick=()=>{closeDlg();UI.replyTo=x;$('#replyto').innerHTML=`<div class="tq rp"><b>Replying to ${esc(names[x.uid]||x.name||(x.coach?'Coach':'Team member'))}</b><span>${esc(x.text||(msgImgs(x).length?'📷 Photo':''))}</span><button type="button" class="lnk" id="rpx">✕</button></div>`;$('#rpx').onclick=()=>{UI.replyTo=null;$('#replyto').innerHTML=''};$('#ctext').focus()};
   if($('#aCopy'))$('#aCopy').onclick=async()=>{closeDlg();try{await navigator.clipboard.writeText(x.text);toast('Copied')}catch{toast('Copy not allowed here')}};
-  if($('#aPin'))$('#aPin').onclick=async()=>{closeDlg();try{await db.doc('chats/'+id).set({...(S.chats[id]||{}),pinned:{id:x.id,text:x.text||'📷 Photo'}})}catch(err){toast('Could not pin: '+err.code)}};
-  if($('#aDel'))$('#aDel').onclick=async()=>{closeDlg();try{await db.doc('messages/'+x.id).delete()}catch(err){toast('Could not delete: '+err.code)}};
+  if($('#aPin'))$('#aPin').onclick=async()=>{closeDlg();try{await db.doc('chats/'+id).set({...(S.chats[id]||{}),pinned:{id:x.id,text:x.text||(msgImgs(x).length>1?'📷 Photos':'📷 Photo')}})}catch(err){toast('Could not pin: '+err.code)}};
+  if($('#aDel'))$('#aDel').onclick=async()=>{closeDlg();try{await db.doc('messages/'+x.id).delete();const sp=msgImgs(x).filter(u=>u.startsWith('sp:')).map(u=>u.slice(3));if(sp.length&&window.VS?.photos)VS.photos.remove(sp).catch(()=>{})}catch(err){toast('Could not delete: '+err.code)}};
   $('#aX').onclick=closeDlg;
 }
 const EMO='😀 😂 🥰 😍 😎 🤩 😅 😉 🙂 😮 😢 😭 😤 🤔 🙌 👏 👍 👎 🙏 💪 ❤️ 💙 🖤 🤍 🔥 ⭐ 🎉 🏆 🥇 🥈 🥉 🏊 🏊‍♀️ 🏊‍♂️ 💦 🌊 ⏱️ ✅ ❌ 👀 💯 🚗 🍕 ☀️ 🌧️'.split(' ');
@@ -1018,8 +1025,39 @@ function bindComposerExtras(){
   $('#cemo').onclick=()=>{ep.hidden=!ep.hidden};
   ep.querySelectorAll('button').forEach(b=>b.onclick=()=>{const t=$('#ctext');const a=t.selectionStart??t.value.length,z=t.selectionEnd??a;t.value=t.value.slice(0,a)+b.textContent+t.value.slice(z);const p=a+b.textContent.length;t.focus();try{t.setSelectionRange(p,p)}catch{}});
   $('#cimg').onclick=()=>$('#cfile').click();
-  $('#cfile').onchange=async ev=>{const f=ev.target.files[0];ev.target.value='';if(!f)return;try{UI.pendImg=await shrinkImg(f,1100,.72);$('#imgprev').innerHTML=`<div class="tq rp"><b>Photo ready to send</b><span><img src="${UI.pendImg}" alt="" style="max-height:70px;border-radius:6px;margin-top:4px"></span><button type="button" class="lnk" id="ipx">✕</button></div>`;$('#ipx').onclick=()=>{UI.pendImg=null;$('#imgprev').innerHTML=''};$('#ctext').focus()}catch{toast('Could not read that picture')}};
+  $('#cfile').onchange=async ev=>{const fs=[...ev.target.files];ev.target.value='';if(!fs.length)return;UI.pend=UI.pend||[];const room=10-UI.pend.length;if(fs.length>room)toast('Up to 10 photos per message');
+    UI.prep=(UI.prep||0)+1;$('#imgprev').insertAdjacentHTML('beforeend','<p class="small" id="prepmsg">Preparing photos…</p>');for(const f of fs.slice(0,Math.max(0,room))){try{const blob=await shrinkBlob(f,1600,.8);UI.pend.push({blob,url:URL.createObjectURL(blob)})}catch{toast('Could not read one of the pictures')}}UI.prep--;showPend()};
 }
+function showPend(){const P=UI.pend||[];const box=$('#imgprev');if(!box)return;if(!P.length){box.innerHTML='';return}
+  box.innerHTML=`<div class="pendb"><div class="pendh"><b>${P.length} photo${P.length>1?'s':''} ready</b><button type="button" class="lnk" id="pendadd">+ Add</button><button type="button" class="lnk" id="pendclr">Clear</button></div><div class="pends">${P.map((q,i)=>`<span class="pend"><img src="${q.url}" alt=""><button type="button" data-px="${i}" aria-label="Remove">✕</button></span>`).join('')}</div></div>`;
+  box.querySelectorAll('[data-px]').forEach(b=>b.onclick=()=>{const q=P.splice(+b.dataset.px,1)[0];URL.revokeObjectURL(q.url);showPend()});
+  $('#pendadd').onclick=()=>$('#cfile').click();$('#pendclr').onclick=()=>{P.forEach(q=>URL.revokeObjectURL(q.url));UI.pend=[];showPend()}}
+async function shrinkBlob(f,maxD,q){const url=URL.createObjectURL(f);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const k=Math.min(1,maxD/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(new Error('blob')),'image/jpeg',q))}finally{URL.revokeObjectURL(url)}}
+const blobToData=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
+const okImg=u=>typeof u==='string'&&(/^sp:[\w\-\/.]+$/.test(u)||/^data:image\/(jpeg|png|webp);base64,/.test(u));
+function msgImgs(x){return (Array.isArray(x?.imgs)?x.imgs:x?.img?[x.img]:[]).filter(okImg).slice(0,10)}
+const PHURL={};
+function imgTag(x,u,k,cls){const sp=u.startsWith('sp:')?u.slice(3):'';const src=sp?(PHURL[sp]||''):u;return `<img class="timg${cls||''}"${src?` src="${esc(src)}"`:''}${sp?` data-sp="${esc(sp)}"`:''} alt="Photo" data-k="${k}" loading="lazy">`}
+const ALBROWS={2:[2],3:[1,2],4:[2,2],5:[2,3],6:[3,3],7:[2,2,3],8:[2,3,3],9:[3,3,3],10:[2,2,3,3]};
+function album(x){const I=msgImgs(x);if(!I.length)return'';if(I.length===1)return imgTag(x,I[0],0);
+  let k=0;return `<div class="alb">${ALBROWS[I.length].map(n=>`<div class="arow2 r${n}">${I.slice(k,k+n).map(u=>imgTag(x,u,k++,' at')).join('')}</div>`).join('')}</div>`}
+async function fillPhotoSrc(root){const els=[...root.querySelectorAll('img[data-sp]:not([src])')];if(!els.length||!window.VS?.photos)return;
+  try{const m=await VS.photos.urls(els.map(e=>e.dataset.sp));Object.assign(PHURL,m);els.forEach(e=>{const u=m[e.dataset.sp];if(u)e.src=u})}catch{}}
+function openViewer(ms,msgId,k){const L=[];ms.forEach(x=>msgImgs(x).forEach((u,i)=>L.push({x,u,i})));let at=L.findIndex(o=>o.x.id===msgId&&o.i===k);if(at<0)at=0;
+  document.getElementById('pv')?.remove();const v=document.createElement('div');v.id='pv';v.setAttribute('role','dialog');v.setAttribute('aria-label','Photos');
+  v.innerHTML=`<div class="pvtop"><span id="pvc"></span><span id="pvn"></span><button id="pvx" aria-label="Close">✕</button></div><div class="pvtrack" id="pvt">${L.map(o=>`<div class="pvs">${imgTag(o.x,o.u,o.i,' pvi')}</div>`).join('')}</div>${L.length>1?'<button class="pvnav pvp" id="pvp" aria-label="Previous">‹</button><button class="pvnav pvnx" id="pvnx" aria-label="Next">›</button>':''}`;
+  document.body.appendChild(v);document.body.style.overflow='hidden';fillPhotoSrc(v);const t=v.querySelector('#pvt');
+  const show=(i,anim=true)=>{at=Math.max(0,Math.min(L.length-1,i));t.style.transition=anim?'transform .25s ease':'none';t.style.transform=`translateX(${-at*100}%)`;const o=L[at];
+    $('#pvc').textContent=L.length>1?`${at+1} / ${L.length}`:'';$('#pvn').textContent=(names[o.x.uid]||o.x.name||'')+' · '+tclock(o.x.ts)};
+  const close=()=>{v.remove();document.body.style.overflow='';removeEventListener('keydown',key)};
+  const key=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight')show(at+1);else if(e.key==='ArrowLeft')show(at-1)};addEventListener('keydown',key);
+  $('#pvx').onclick=close;if(L.length>1){$('#pvp').onclick=()=>show(at-1);$('#pvnx').onclick=()=>show(at+1)}
+  let sx=0,sy=0,dx=0,drag=false;
+  t.addEventListener('touchstart',e=>{if(e.touches.length>1){drag=false;return}sx=e.touches[0].clientX;sy=e.touches[0].clientY;dx=0;drag=true;t.style.transition='none'},{passive:true});
+  t.addEventListener('touchmove',e=>{if(!drag)return;dx=e.touches[0].clientX-sx;const dy=e.touches[0].clientY-sy;if(Math.abs(dy)>Math.abs(dx)*1.5&&Math.abs(dx)<10)return;t.style.transform=`translateX(calc(${-at*100}% + ${dx}px))`},{passive:true});
+  t.addEventListener('touchend',e=>{if(!drag)return;drag=false;const dy=(e.changedTouches[0]?.clientY||sy)-sy;if(Math.abs(dx)<10&&dy>120)return close();if(dx<-50)show(at+1);else if(dx>50)show(at-1);else show(at)});
+  v.addEventListener('click',e=>{if(e.target.classList.contains('pvs'))close()});
+  show(at,false)}
 async function shrinkImg(f,maxD,q){const url=URL.createObjectURL(f);try{const img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=url});const k=Math.min(1,maxD/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',q)}finally{URL.revokeObjectURL(url)}}
 function chatOptions(id){const custom=id.startsWith('g-');const n=chatMsgs(id).length;
   openDlg(`<h3>${esc(chatName(id))}</h3><p class="small">${n} message${n===1?'':'s'}</p>${n?'<button class="arow warn" id="coClear">Delete all messages</button>':''}${custom?'<button class="arow warn" id="coDel">Delete this group</button>':''}<button class="arow" id="coX">Cancel</button>`);
