@@ -255,6 +255,7 @@ dialog h3{margin:0 0 8px;font-size:24px}
 .splitf{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.splitf label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);flex:1}.splitf .row{margin-top:8px}
 .slot .dur{flex:1 0 auto;font-size:13px;font-weight:700;color:var(--water);white-space:nowrap;padding-left:2px;text-align:center}
 .tmsum{color:var(--water);font-size:13px}.tmedit{display:flex;align-items:flex-end;gap:10px;margin:2px 0 8px}.tmedit label{display:flex;flex-direction:column;font-size:11.5px;color:var(--mute);width:64px}.tmedit input{min-height:32px;height:32px;padding:2px 8px;text-align:center;font-size:15px}.tmedit .small{flex:1;padding-bottom:6px}
+.tpvbar{display:flex;align-items:center;gap:10px;margin:12px 0 6px}.tpvbar .small{flex:1}.tpvb{flex:none;min-height:32px;padding:4px 12px;border-radius:16px;font-size:13px;font-weight:700}
 .hln{margin:-4px 0 8px;text-align:center;font-size:12px;color:var(--mute)}
 .hled{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.hled label{font-size:11px;color:var(--mute)}.hled input{width:100%;font:700 18px "Barlow Condensed";text-align:center}.hled .row{grid-column:1/-1}
 .ptabs{margin:0 -10px 8px;padding:0 10px}
@@ -937,9 +938,10 @@ function viewOrder(m,v){
 }
 
 /* ---------- timing ---------- */
-function viewTiming(m,v){
+function viewTiming(m,v){return viewTiming2(m,v,coach&&!UI.tpv,coach)}
+function viewTiming2(m,v,coach,realCoach){
   if(!(m.sessions||[]).length){v.innerHTML='<div class="empty">Timing shifts are built automatically once the session times and heat sheet are loaded.</div>';return}
-  v.innerHTML=`${coach?'<p class="small" style="margin-top:12px">Drag ≡ to swap families; edit times, add or remove shifts.</p>':'<div style="height:10px"></div>'}`+
+  v.innerHTML=`${realCoach?`<div class="tpvbar"><span class="small">${coach?'Drag ≡ to swap families; edit times, add or remove shifts.':'Showing what families see.'}</span><button class="tpvb" id="tpvb">${coach?'👁 Parent view':'✎ Back to editing'}</button></div>`:'<div style="height:10px"></div>'}`+
   m.sessions.map(ses=>{const {custom,slots}=slotsFor(m,ses.id);const myS=new Set(coach?[]:mySids());const myF=new Set([...myS].map(id=>famLabel(S.swimmers[id])));const isMine=x=>myS.has(x.swimmerId)||myF.has(x.label);const mineHere=slots.some(isMine);
    return `<details class="ses${mineHere?' myses':''}"${(UI.tso||{})[ses.id]?' open':''} data-tso="${esc(ses.id)}"><summary><span>${mineHere?'<span class="mystar" title="You\'re timing this session" aria-label="You are timing this session">★</span> ':''}${esc(ses.name)}</span><span class="small">${clock(hm(ses.start))}${ses.end?' – '+clock(hm(ses.end)):''} · ${slots.length} shift${slots.length===1?'':'s'}${custom?' · edited':''}${ses.tm?`<br><b class="tmsum">${esc(seatTxt(ses.tm))}</b>`:''}</span></summary><div style="padding:0 12px 12px">${coach?(()=>{const ch=seatParts(ses.tm).ch,ln=seatParts(ses.tm).ln;return `<div class="tmedit" data-tmfor="${esc(ses.id)}"><label>Chair<input inputmode="numeric" data-tmk="chair" value="${esc(ch)}" placeholder="—"></label><label>Lane<input inputmode="numeric" data-tmk="lane" value="${esc(ln)}" placeholder="—"></label><span class="small">Our timing seat for this session</span></div>`})():ses.tm?`<p class="tminfo"><b>Our timing seat:</b> ${esc(seatTxt(ses.tm))}</p>`:''}
    <ol class="slots" data-ses="${esc(ses.id)}">${slots.map((s,i)=>`<li class="slot${isMine(s)?' myslot':''}${coach?'':' ro'}" data-i="${i}">${coach?'<span class="handle" aria-label="Drag to reorder" role="button" tabindex="0">≡</span>':`<span class="num" style="text-align:center;color:var(--mute)">${i+1}</span>`}
@@ -950,6 +952,7 @@ function viewTiming(m,v){
    ${coach&&ses.end?`<div class="row"><button data-add="${esc(ses.id)}">+ Add shift</button>${slots.length>1?`<button data-split="${esc(ses.id)}">Split evenly</button>`:''}${custom?`<button data-reset="${esc(ses.id)}">Reset to automatic</button>`:''}</div>`:''}</div></details>`}).join('');
   v.querySelectorAll('[data-setend]').forEach(b=>b.onclick=async()=>{const val=v.querySelector(`[data-endfor="${b.dataset.setend}"]`).value;if(!val)return toast('Pick an end time');const sessions=m.sessions.map(x=>x.id===b.dataset.setend?{...x,end:val}:x);try{await db.doc('meets/'+m.id).update({sessions})}catch(e){toast('Could not save: '+e.code)}});
   v.querySelectorAll('[data-cf]').forEach(b=>b.onclick=()=>contact(b.dataset.cf));
+  if($('#tpvb'))$('#tpvb').onclick=()=>{UI.tpv=!UI.tpv;render()};
   if(!coach)return;
   v.querySelectorAll('ol.slots').forEach(ol=>{const sid=ol.dataset.ses;const cur=()=>slotsFor(m,sid).slots.map(x=>({...x}));
     const commit=t=>{const li=t.closest('.slot');if(!li||!t.dataset.f)return;const sl=cur();const i=+li.dataset.i,f=t.dataset.f,val=t.value;if(!sl[i])return;const old=sl[i][f];if(val===old||(f!=='label'&&!val))return;sl[i][f]=val;
