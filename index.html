@@ -549,7 +549,8 @@ $('#t-meets').onclick=()=>setTab('meets');$('#t-swimmers').onclick=()=>setTab('s
 function toast(msg){const n=document.createElement('div');n.textContent=msg;n.style.cssText='position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-size:14px';document.body.appendChild(n);setTimeout(()=>n.remove(),3200)}
 
 /* ---------- navigation (Meet Mobile style: list → meet → sessions → events → event → swim) ---------- */
-function go(r){UI.r=r;UI.ptab=null;UI.tso={};UI.mm=r.v==='meet';push();render();try{window.scrollTo(0,0)}catch{}}
+function go(r){UI.r=r;UI.ptab=null;UI.tso={};UI.mm=r.v==='meet';push();render();try{window.scrollTo(0,0)}catch{}
+  if(r.v!=='meet'&&SECOF[r.v])requestAnimationFrame(()=>{const cur=document.querySelector('.mmenu .mrow2.cur');if(!cur)return;const nb=document.querySelector('.nb');const off=nb?(parseFloat(getComputedStyle(nb).top)||0)+nb.offsetHeight:0;const y=cur.getBoundingClientRect().top+scrollY-off;if(y>0)window.scrollTo(0,y)})}
 function parentOf(r){
   switch(r.v){case 'meet':return {v:'list',past:r.past};case 'sessions':case 'swimmers':case 'psych':case 'results':case 'timing':case 'chat':case 'info':case 'manage':return {v:'meet',m:r.m};
   case 'session':return {v:'sessions',m:r.m};case 'event':return {v:'sessions',m:r.m};case 'swimmer':return {v:'sessions',m:r.m,sw:1};
