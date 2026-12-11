@@ -1299,7 +1299,7 @@ function recCands(course,g,sex,code){
   Object.entries(S.swimmers).forEach(([id,sw])=>{if(sw.sex!==sex||rgOf(sw.age||0)!==g)return;const h=(sw.times?.[code]||[]).filter(x=>(x.c||'Y')===course);let b=null;h.forEach(x=>{const v=sec(x.t);if(v!=null&&(!b||v<b.s))b={s:v,t:x.t,d:x.d,m:x.m}});
     if(!b)return;const dup=out.find(o=>o.src==='rec'&&o.name===sw.name&&Math.abs(o.s-b.s)<.005);if(dup)return;
     const mi=course==='Y'?motInfo(sex,agOf(sw.age),code,b.s):{};out.push({s:b.s,t:fmt(b.s),name:sw.name,age:sw.age,d:b.d,std:mi.level||'',meet:b.m,src:'roster',id})});
-  const r=out.filter(o=>o.s!=null).sort((a,b)=>a.s-b.s);let v=0;r.forEach(o=>{o.rank=o.cola?v+1:++v});return r;
+  const seen=new Set(),nk=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');const r=out.filter(o=>o.s!=null).sort((a,b)=>a.s-b.s||(a.src==='roster'?-1:1)).filter(o=>{const k=nk(o.name)+(o.cola?'*':'');if(seen.has(k))return false;seen.add(k);return true});let v=0;r.forEach(o=>{o.rank=o.cola?v+1:++v});return r;
 }
 const recNm=o=>esc(o.name)+(o.cola?'<sup class="cola">*</sup>':'');
 const COLANOTE='<p class="small"><sup class="cola">*</sup> Swam for COLA, before the club became Vision Swim. A COLA swim shares its spot with the Vision Swim swimmer ranked there.</p>';
