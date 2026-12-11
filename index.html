@@ -250,6 +250,7 @@ dialog h3{margin:0 0 8px;font-size:24px}
 .pvnav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;background:#0006;color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:28px;line-height:40px;padding:0}.pvp{left:10px}.pvnx{right:10px}@media (pointer:coarse){.pvnav{display:none}}
 .tfw{font-size:12px;font-style:italic;color:var(--mute);padding:0 6px 2px}.timg{-webkit-touch-callout:none;user-select:none}
 .rxmore{font-size:22px;color:var(--mute)}.rxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;max-height:38vh;overflow-y:auto;padding:6px 0 8px;border-bottom:1px solid var(--line)}.rxgrid[hidden]{display:none}.rxgrid .rxb{width:auto;height:44px;font-size:24px;border:0;background:none;padding:0;min-height:0}
+.rsc{border-bottom:1px solid var(--line);padding:10px 0}.rsh{display:flex;gap:10px;align-items:center}.rsm{flex:1;min-width:0;display:flex;flex-direction:column}.rsr{text-align:right;display:flex;flex-direction:column}.rst2{font:700 20px 'Barlow Condensed',sans-serif}.drop{color:#3fb97a;font-weight:700}.add{color:var(--mute)}.rst tr.rsec td{font-weight:800;font-size:11px;letter-spacing:.06em;color:var(--mute);padding-top:10px}.rst tr.me td{font-weight:800}.rsc .psfull{margin-top:6px}
 .hln{margin:-4px 0 8px;text-align:center;font-size:12px;color:var(--mute)}
 .hled{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}.hled label{font-size:11px;color:var(--mute)}.hled input{width:100%;font:700 18px "Barlow Condensed";text-align:center}.hled .row{grid-column:1/-1}
 .ptabs{margin:0 -10px 8px;padding:0 10px}
@@ -546,12 +547,12 @@ function toast(msg){const n=document.createElement('div');n.textContent=msg;n.st
 /* ---------- navigation (Meet Mobile style: list → meet → sessions → events → event → swim) ---------- */
 function go(r){UI.r=r;UI.ptab=null;UI.mm=r.v==='meet';push();render();try{window.scrollTo(0,0)}catch{}}
 function parentOf(r){
-  switch(r.v){case 'meet':return {v:'list',past:r.past};case 'sessions':case 'swimmers':case 'psych':case 'timing':case 'chat':case 'info':case 'manage':return {v:'meet',m:r.m};
+  switch(r.v){case 'meet':return {v:'list',past:r.past};case 'sessions':case 'swimmers':case 'psych':case 'results':case 'timing':case 'chat':case 'info':case 'manage':return {v:'meet',m:r.m};
   case 'session':return {v:'sessions',m:r.m};case 'event':return {v:'sessions',m:r.m};case 'swimmer':return {v:'sessions',m:r.m,sw:1};
   case 'swim':return r.from||{v:'swimmer',m:r.m,sw:r.sw};default:return {v:'list'}}
 }
 const ICON={trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M9 20h6"/>',cal:'<path d="M5 6h14v13H5zM5 10h14M9 4v4M15 4v4"/>',swim:'<circle cx="16" cy="7" r="2"/><path d="M4 13l5-4 4 3 3-2M3 17c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0"/>',clock:'<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>',chat:'<path d="M5 6h14v9H10l-4 3v-3H5z"/>',info:'<circle cx="12" cy="12" r="8"/><path d="M12 11v5M12 8v.5"/>',gear:'<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'};
-ICON.live='<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>';ICON.phone='<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>';
+ICON.medal='<circle cx="12" cy="15" r="5"/><path d="M8.5 11L6 3h4l2 5 2-5h4l-2.5 8"/>';ICON.live='<circle cx="12" cy="12" r="2"/><path d="M8.5 8.5a5 5 0 0 0 0 7M15.5 8.5a5 5 0 0 1 0 7M5.6 5.6a9 9 0 0 0 0 12.8M18.4 5.6a9 9 0 0 1 0 12.8"/>';ICON.phone='<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>';
 const ico=k=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
 function navbar(title,sub){return `<div class="nb"><button class="back" id="nback" aria-label="Back">‹</button><div class="nbt"><b>${title}</b>${sub?`<span>${sub}</span>`:''}</div></div>`}
 function sesStatus(ses){const t=todayStr();return ses.date<t?['Completed','st-done']:ses.date===t?['Today','st-now']:['Not started','st-wait']}
@@ -570,7 +571,7 @@ function render(){
   const r=UI.r||(UI.r={v:'list'});
   const m=r.m&&S.meets[r.m]?{...S.meets[r.m],id:r.m}:null;
   if(r.v!=='list'&&!m){UI.r={v:'list'};return render()}
-  ({list:pgList,meet:pgMeet,sessions:pgSessions,session:pgSession,event:pgEvent,swimmers:pgSwimmers,psych:pgPsych,swimmer:pgSwimmer,swim:pgSwim}[r.v]||pgSub)(app,r,m);
+  ({list:pgList,meet:pgMeet,sessions:pgSessions,session:pgSession,event:pgEvent,swimmers:pgSwimmers,psych:pgPsych,results:pgResults,swimmer:pgSwimmer,swim:pgSwim}[r.v]||pgSub)(app,r,m);
   const b=$('#nback');if(b)b.onclick=navBack;
   const nb=app.querySelector('.nb');
   if(m&&nb&&!nb.querySelector('.mtog')&&!app.querySelector('#mymeet')){
@@ -595,9 +596,9 @@ function pgList(app,r){
 
 function meetItems(m){
   const ents=meetEntries(m.id);const n=new Set(ents.map(e=>e.swimmerId)).size;const msgs=chatMsgs('meet-'+m.id).length;const mu=unread('meet-'+m.id);
-  const items=[['sessions','cal','Events',`Schedule, heats and our ${n} swimmers`],['psych','trophy','Psych sheet',`Our ${ents.length} swims ranked by seed`],['timing','clock','Timing','Parent timing shifts'],['chat','chat','Meet chat',mu?`${mu} new`:msgs?`${msgs} message${msgs===1?'':'s'}`:'Group chat for this meet'],['info','info','Meet info','Warm-ups, rules and venue']];
+  const items=[['sessions','cal','Events',`Schedule, heats and our ${n} swimmers`],['results','medal','Results','Our times and places, plus full event results'],['psych','trophy','Psych sheet',`Our ${ents.length} swims ranked by seed`],['timing','clock','Timing','Parent timing shifts'],['chat','chat','Meet chat',mu?`${mu} new`:msgs?`${msgs} message${msgs===1?'':'s'}`:'Group chat for this meet'],['info','info','Meet info','Warm-ups, rules and venue']];
   if(coach)items.push(['manage','gear','Manage','Edit meet, entries and cuts']);return items}
-const SECOF={sessions:'sessions',session:'sessions',event:'sessions',swimmers:'sessions',swimmer:'sessions',swim:'sessions',psych:'psych',timing:'timing',chat:'chat',info:'info',manage:'manage'};
+const SECOF={sessions:'sessions',session:'sessions',event:'sessions',swimmers:'sessions',swimmer:'sessions',swim:'sessions',psych:'psych',results:'results',timing:'timing',chat:'chat',info:'info',manage:'manage'};
 const APPS=[{k:'mm',name:'Meet Mobile',pkg:'com.active.aps.meetmobile',ios:'https://apps.apple.com/app/id422154977',bg:'#0b4fa0',glyph:'<circle cx="16.5" cy="8" r="2.2" fill="#fff"/><path d="M4 14.5l6-4.5 3.5 2.6 3-2" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 18.5c2 1.4 4 1.4 6 0s4-1.4 6 0 4 1.4 6 0" stroke="#f5b335" stroke-width="2" fill="none" stroke-linecap="round"/>'},
   {k:'smp',name:'SMP',web:'https://swimmeetportal.com/',bg:'#0f1f3d',glyph:'<path d="M5 15c3-5 9-7 14-5" stroke="#f5b335" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="17.5" cy="6.5" r="2" fill="#f5b335"/><path d="M3.5 18.5c2.2 1.3 4.3 1.3 6.5 0s4.3-1.3 6.5 0 3 1 4 .6" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/>'}];
 function appUrl(a){if(a.web)return a.web;return /android/i.test(navigator.userAgent)?`intent://#Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;package=${a.pkg};end`:a.ios}
@@ -641,6 +642,31 @@ function swimmerRows(m){
     const days=(m.sessions||[]).filter(x=>by[id].some(e=>pm[e.n]?.s===x.id)).map(x=>{const l=lv.filter(e=>pm[e.n]?.s===x.id);const ok=l.length&&l.every(e=>e.status==='go');return `<span class="dayk${ok?' ok':''}">${esc(dayOf(m,{s:x.id}))}${ok?' ✓':''}</span>`}).join('');
     return `<button class="mrow2" data-go="${G({v:'swimmer',m:m.id,sw:id})}"><span><span class="nmr"><b>${esc(sw.last?sw.last+', '+sw.first:sw.name)}</b>${go?' <span class="gok" title="Going" aria-label="Going">✓</span>':''}${nsc?` <span class="scrt">${nsc} SCR</span>`:''}</span><span class="small">${sw.sex==='F'?'Girl':'Boy'} ${esc(sw.age||'')}${sw.group?' · '+esc(sw.group):''}</span>${days?`<span class="daykr">${days}</span>`:''}</span><span class="cnt">${by[id].length} event${by[id].length===1?'':'s'} <span class="chev">›</span></span></button>`}).join('')||'<div class="empty">No team entries loaded yet.</div>';
 }
+function resDoc(m,e,round){const n=parseInt(e.n,10),ag=e.ag&&/13-14|15 & Over/.test(e.ag)?e.ag:'';return (S.results||{})[`${m.id}__${n}__${round}${ag?'__'+(ag==='13-14'?'1314':'15o'):''}`]}
+function resTable(d,hlName){let sec0='';return `<table class="pst rst">${(d.rows||[]).map(r=>{const h=r.f&&r.f!==sec0?`<tr class="rsec"><td colspan="4">${esc(r.f)}</td></tr>`:'';sec0=r.f||sec0;
+  const us=/^Vision Swim/i.test(r.team||'');const me=hlName&&r.name===hlName;return h+`<tr class="${us?'us':''}${me?' me':''}"><td class="r">${esc(r.p||'')}</td><td>${esc(r.name)}<span class="small"> ${esc((r.team||'').replace(/^Vision Swim$/,'Vision'))}${r.age?' · '+esc(r.age):''}</span></td><td class="r t">${esc(r.t||'')}</td><td class="r small">${esc(r.d||'')}</td></tr>`}).join('')}</table>`}
+function pgResults(app,r,m){
+  const pm=planMap(m);const all=meetEntries(m.id).filter(e=>e.status!=='scr');
+  const mine=[...new Set(all.map(e=>e.swimmerId))].filter(id=>mySids().includes(id));
+  UI.rsv??={};let mode=UI.rsv[m.id]||(!coach&&mine.length?'me':'team');if(mode==='me'&&!mine.length)mode='team';
+  const list=mode==='me'?all.filter(e=>mine.includes(e.swimmerId)):all;
+  const ses=(m.sessions||[]);const done=x=>x.final||x.data?.fin?.t;
+  const card=(en,e,round)=>{const sw=S.swimmers[en.swimmerId]||{name:'?'};const nm=sw.first&&sw.last?sw.first+' '+sw.last:sw.name;
+    const t=round==='finals'?en.data?.fin?.t:en.final,p=round==='finals'?en.data?.fin?.p:en.data?.place;const sd=sec(en.seed),ft=sec(t);const dd=sd&&ft&&en.seedC!=='L'?ft-sd:null;
+    const d=resDoc(m,e,round);const lbl='';
+    return `<div class="rsc"><div class="rsh"><span class="evn"><small>EVENT</small><b>${esc(e.n)}</b></span><span class="rsm"><b>${esc(nm)}</b><span class="small">${esc(evName(e))}${lbl}</span></span>
+      <span class="rsr">${t?`<b class="rst2">${esc(t)}</b><span class="small">${p?ordinal(p)+' place':''}${dd!=null?` · <span class="${dd<0?'drop':'add'}">${dd<0?'−':'+'}${Math.abs(dd).toFixed(2)}</span>`:''}</span>`:'<span class="small">No result yet</span>'}</span></div>
+      ${d?`<details class="psfull"><summary>Full results · ${(d.rows||[]).length} swimmers</summary>${resTable(d,nm)}</details>`:t&&m.liveUrl?`<a class="small lnk" href="${esc(m.liveUrl.replace(/\/s\/\d+$/,'')+'/e/'+parseInt(e.n,10)+'/'+round)}" target="_blank" rel="noopener">Full results in SMP ↗</a>`:''}</div>`};
+  const blocks=ses.map(x=>{const round=/-f$/.test(x.id)?'finals':'prelims';const base=round==='finals'?x.id.replace(/-f$/,''):x.id;
+    const rows=list.filter(en=>pm[en.n]?.s===base).filter(en=>round==='prelims'||en.data?.fin).sort((a,b)=>natCmp(pm[a.n],pm[b.n]));
+    if(!rows.length)return '';const n=rows.filter(en=>round==='finals'?en.data?.fin?.t:en.final).length;
+    return `<div class="psh"><b>${esc(x.name)}</b><span class="small">${n} of ${rows.length} in</span></div>${rows.map(en=>card(en,pm[en.n],round)).join('')}`}).join('');
+  const seg=mine.length?`<div class="bar"><div class="seg" role="group" aria-label="Results view"><button data-rsv="me" aria-pressed="${mode==='me'}">My swimmer${mine.length>1?'s':''}</button><button data-rsv="team" aria-pressed="${mode==='team'}">Whole team</button></div></div>`:'';
+  app.innerHTML=`${navbar('Results',esc(m.name))}${seg}${blocks||'<div class="empty">No results yet. They show up here as each session finishes.</div>'}<p class="small" style="margin-top:14px">Unofficial until the meet posts official results.</p>`;
+  $('#nback').onclick=navBack;
+  app.querySelectorAll('[data-rsv]').forEach(b=>b.onclick=()=>{UI.rsv[m.id]=b.dataset.rsv;render()});
+}
+const ordinal=n=>{n=+n;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
 const PSY={};
 function loadPsych(id){if(PSY[id]!==undefined)return PSY[id];PSY[id]=null;
   fetch(`psych-${encodeURIComponent(id)}.json`).then(r=>r.ok?r.json():[]).then(d=>{PSY[id]=Array.isArray(d)?d:[];if(UI.r?.v==='psych')render()}).catch(()=>{PSY[id]=[]});return null}
@@ -1463,7 +1489,7 @@ let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame((
   const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{clearTimeout(timer);RAW[col]=s.docs.map(x=>[x.id,x.data()]);fn(s);later();if(col==='meets'||col==='entries'||col==='swimmers')archivePast()},e=>{clearTimeout(timer);toast('Data error: '+e.code)});
   const toMap=s=>Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));
   sub('meets',s=>S.meets=toMap(s));sub('swimmers',s=>S.swimmers=toMap(s));sub('entries',s=>S.entries=toMap(s));
-  sub('timing',s=>S.timing=toMap(s));sub('cutsets',s=>S.cuts=toMap(s));sub('messages',s=>S.msgs=s.docs.map(x=>({...x.data(),id:x.id})));sub('chats',s=>S.chats=toMap(s));sub('records',s=>S.records=toMap(s));sub('calendar',s=>S.cal=toMap(s));sub('profiles',s=>S.prof=toMap(s));sub('news',s=>S.news=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>b.ts-a.ts));sub('dms',s=>{S.msgs2=s.docs.map(x=>x.data());if(DMID&&$('#dlg').open)renderDM()});
+  sub('timing',s=>S.timing=toMap(s));sub('cutsets',s=>S.cuts=toMap(s));sub('messages',s=>S.msgs=s.docs.map(x=>({...x.data(),id:x.id})));sub('chats',s=>S.chats=toMap(s));sub('records',s=>S.records=toMap(s));sub('results',s=>S.results=toMap(s));sub('calendar',s=>S.cal=toMap(s));sub('profiles',s=>S.prof=toMap(s));sub('news',s=>S.news=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>b.ts-a.ts));sub('dms',s=>{S.msgs2=s.docs.map(x=>x.data());if(DMID&&$('#dlg').open)renderDM()});
   $('#dlg').addEventListener('close',()=>{DMID=null;if(dlgState){popped=false;try{history.back()}catch{dlgState=false}}});
   render();
 })();
