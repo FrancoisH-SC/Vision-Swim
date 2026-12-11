@@ -450,7 +450,7 @@ function autoSlots(meet,sid){
   const ses=(meet.sessions||[]).find(x=>x.id===sid);if(!ses||!ses.end)return [];
   const plan=sessionPlan(meet,sid);const pm={};plan.forEach(e=>pm[e.n]=e);
   const last={};meetEntries(meet.id).forEach(en=>{const e=pm[en.n];if(!e||en.status==='scr')return;const fin=e.start==null?1e6+plan.findIndex(x=>x.n===e.n)*100+(en.heat||0):e.start+(en.heat||1)*e.per;if(!(en.swimmerId in last)||fin>last[en.swimmerId])last[en.swimmerId]=fin});
-  const ids=Object.keys(last).sort((a,b)=>last[a]-last[b]);if(!ids.length)return [];
+  let ids=Object.keys(last).sort((a,b)=>last[a]-last[b]);if(!ids.length&&/-f$/.test(sid)){const base=sid.slice(0,-2);ids=[...new Set(slotsFor(meet,base).slots.map(x=>x.swimmerId).filter(id=>id&&S.swimmers[id]))]}if(!ids.length)return [];
   const a=hm(ses.start),b=hm(ses.end),len=(b-a)/ids.length;
   return ids.map((id,i)=>({swimmerId:id,label:famLabel(S.swimmers[id]),start:hhmm(a+i*len),end:hhmm(a+(i+1)*len),fin:last[id]}));
 }
@@ -953,7 +953,7 @@ function viewTiming(m,v){
     ol.querySelectorAll('.handle').forEach(h=>h.addEventListener('keydown',ev=>{if(ev.key!=='ArrowUp'&&ev.key!=='ArrowDown')return;ev.preventDefault();const i=+h.closest('.slot').dataset.i,j=i+(ev.key==='ArrowUp'?-1:1);const sl=cur();if(j<0||j>=sl.length)return;swapFam(sl,i,j);saveSlots(m,sid,sl)}));
   });
   v.querySelectorAll('[data-add]').forEach(b=>b.onclick=()=>{const sid=b.dataset.add;const ses=m.sessions.find(x=>x.id===sid);const sl=slotsFor(m,sid).slots.map(x=>({...x}));const st=sl.length?sl.at(-1).end:ses.start;sl.push({swimmerId:'',label:'New family',start:st,end:hhmm(Math.min(hm(st)+30,hm(ses.end)+60))});saveSlots(m,sid,sl)});
-  v.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{try{await db.doc(`timing/${m.id}__${b.dataset.reset}`).delete()}catch(e){toast('Could not reset: '+e.code)}});
+  v.querySelectorAll('[data-reset]').forEach(b=>b.onclick=async()=>{if(!confirm('Replace these shifts with automatic ones? Your custom times for this session will be lost.'))return;try{await db.doc(`timing/${m.id}__${b.dataset.reset}`).delete()}catch(e){toast('Could not reset: '+e.code)}});
 }
 function swapFam(sl,i,j){const a={swimmerId:sl[i].swimmerId,label:sl[i].label};sl[i].swimmerId=sl[j].swimmerId;sl[i].label=sl[j].label;sl[j].swimmerId=a.swimmerId;sl[j].label=a.label}
 function startDrag(ev,ol,m,sid,cur){
