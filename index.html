@@ -517,10 +517,11 @@ function setTab(t){
 /* history: phone back button and swipe go to the previous page */
 let depth=0;
 const snap=()=>JSON.parse(JSON.stringify({tab:UI.tab,r:UI.r||{v:'list'},chat:UI.chat||null,profile:UI.profile||null,rec:UI.rec||null,mm:!!UI.mm}));
+let pvState=false,pvShut=null;
 function push(){depth++;try{history.pushState({vs:snap(),d:depth},'')}catch{}}
 function restore(st){UI.tab=st.tab;UI.r=st.r;UI.mm=!!st.mm;UI.chat=st.chat;UI.profile=st.profile;UI.rec=st.rec||UI.rec;UI.pev=null;UI.ptab=null;UI.replyTo=null;tabAria();render();try{window.scrollTo(0,0)}catch{}}
 let popped=false;
-window.addEventListener('popstate',e=>{popped=true;if(dlgState){dlgState=false;depth=e.state?.d??Math.max(0,depth-1);const d=$('#dlg');if(d.open)d.close();return}if(e.state&&e.state.vs){depth=e.state.d||0;restore(e.state.vs)}else{depth=0;restore({tab:UI.tab,r:{v:'list'},chat:null,profile:null})}});
+window.addEventListener('popstate',e=>{popped=true;if(pvState){pvState=false;depth=e.state?.d??Math.max(0,depth-1);pvShut&&pvShut();return}if(dlgState){dlgState=false;depth=e.state?.d??Math.max(0,depth-1);const d=$('#dlg');if(d.open)d.close();return}if(e.state&&e.state.vs){depth=e.state.d||0;restore(e.state.vs)}else{depth=0;restore({tab:UI.tab,r:{v:'list'},chat:null,profile:null})}});
 function manualBack(){
   if(UI.tab==='chats'&&UI.chat){UI.chat=null;render();return}
   if(UI.tab==='swimmers'&&UI.profile){UI.profile=null;render();return}
@@ -574,7 +575,7 @@ function render(){
   if(m&&nb&&!nb.querySelector('.mtog')&&!app.querySelector('#mymeet')){
     if(r.v!=='meet')UI.mm=true;
     nb.insertAdjacentHTML('beforeend',`<button class="mtog" aria-label="${UI.mm?'Hide':'Show'} meet menu" aria-expanded="${!!UI.mm}">${UI.mm?'▴':'▾'}</button>`);
-    if(UI.mm){nb.insertAdjacentHTML('afterend',meetMenu(m,r.v));const mm=nb.nextElementSibling,cur=mm&&mm.querySelector('.mrow2.cur');
+    if(UI.mm&&r.v!=='chat'){nb.insertAdjacentHTML('afterend',meetMenu(m,r.v));const mm=nb.nextElementSibling,cur=mm&&mm.querySelector('.mrow2.cur');
       if(cur){const box=document.createElement('div');box.className='mdrop';let n=mm.nextSibling;while(n){const nx=n.nextSibling;box.appendChild(n);n=nx}cur.after(box)}}
     const tog=()=>{if(UI.mm&&r.v!=='meet'){UI.r={v:'meet',m:m.id};UI.mm=false;push();render();return}UI.mm=!UI.mm;try{const h=history.state;if(h&&h.vs)history.replaceState({...h,vs:snap()},'')}catch{}render()};nb.querySelector('.mtog').onclick=tog;const t=nb.querySelector('.nbt');t.style.cursor='pointer';t.onclick=tog;
   }
@@ -1061,10 +1062,12 @@ function openViewer(ms,msgId,k){const L=[];ms.forEach(x=>msgImgs(x).forEach((u,i
   document.body.appendChild(v);document.body.style.overflow='hidden';fillPhotoSrc(v);const t=v.querySelector('#pvt');
   const show=(i,anim=true)=>{at=Math.max(0,Math.min(L.length-1,i));t.style.transition=anim?'transform .25s ease':'none';t.style.transform=`translateX(${-at*100}%)`;const o=L[at];
     $('#pvc').textContent=L.length>1?`${at+1} / ${L.length}`:'';$('#pvn').textContent=(names[o.x.uid]||o.x.name||'')+' · '+tclock(o.x.ts)};
-  const close=()=>{v.remove();document.body.style.overflow='';removeEventListener('keydown',key)};
+  const shut=()=>{v.remove();document.body.style.overflow='';removeEventListener('keydown',key);pvShut=null};pvShut=shut;
+  try{history.pushState({vs:snap(),d:depth+1,pv:1},'');depth++;pvState=true}catch{}
+  const close=()=>{if(pvState){popped=false;try{history.back()}catch{}setTimeout(()=>{if(!popped&&pvShut){pvState=false;depth=Math.max(0,depth-1);shut()}},350)}else shut()};
   const key=e=>{if(e.key==='Escape')close();else if(e.key==='ArrowRight')show(at+1);else if(e.key==='ArrowLeft')show(at-1)};addEventListener('keydown',key);
   $('#pvx').onclick=close;
-  const fwdCur=()=>{const o=L[at];const from=msgChat(o.x);close();fwdPick(from,o.x,[o.u])};
+  const fwdCur=()=>{const o=L[at];const from=msgChat(o.x);pvState=false;shut();try{history.replaceState({vs:snap(),d:depth},'')}catch{}fwdPick(from,o.x,[o.u])};
   if($('#pvf'))$('#pvf').onclick=fwdCur;
   let lpt=0;t.addEventListener('touchstart',()=>{clearTimeout(lpt);if(canWrite)lpt=setTimeout(()=>{drag=false;navigator.vibrate?.(15);fwdCur()},600)},{passive:true});
   ['touchmove','touchend','touchcancel'].forEach(ev=>t.addEventListener(ev,()=>clearTimeout(lpt),{passive:true}));
