@@ -236,6 +236,8 @@ dialog h3{margin:0 0 8px;font-size:24px}
 .stats small,.chips3 small{display:block;font-size:10px;letter-spacing:.5px;opacity:.85}
 .stats b{font:700 20px "Barlow Condensed",sans-serif}
 .stats .q-ok{color:#b6f5cd}
+.stats.pband{background:var(--soft);color:var(--ink);border:1px solid var(--line)}.stats.pband b{font-size:17px}.stats.pband .q-ok{color:var(--good)}
+.bandl{margin:10px 2px 4px;font-size:11px;letter-spacing:.6px;text-transform:uppercase;opacity:.6}
 .chips3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0;text-align:center;font:700 17px "Barlow Condensed"}
 .chips3 span{background:var(--wtint);color:var(--water);border-radius:8px;padding:6px}
 .chips3 .hlc{background:var(--wtint);color:var(--water);border-radius:8px;padding:6px;border:1px dashed currentColor;font:inherit;cursor:pointer;min-height:0}
@@ -716,7 +718,7 @@ function finalists(m,sid){if(!/-f$/.test(sid||''))return [];const base=sid.slice
 function finRows(m,sid){const L=finalists(m,sid);if(!L.length)return '';const at=m.finAt?.[sid]||{};const by=new Map();L.forEach(x=>{if(!by.has(x.e.n))by.set(x.e.n,[]);by.get(x.e.n).push(x)});
   const proj=L.some(x=>x.proj);
   return (proj?'<p class="small" style="margin:6px 0 8px">Based on this morning\'s places: 1st–12th swim the A final, 13th–24th the B final. Final once the meet confirms.</p>':'')+[...by].map(([n,xs])=>{const e=xs[0].e;const t=at[parseInt(n,10)];
-    return `<button class="er team" data-go="${G({v:'swim',m:m.id,en:xs[0].en.id,from:{v:'sessions',m:m.id}})}"><span class="evn"><small>EVENT</small><b>${esc(n)}</b></span><span class="evm"><b>${esc(evName(e))}</b><span class="l2">${t?'~'+clock(hm(t))+' | ':''}${xs.map(x=>`${esc(S.swimmers[x.en.swimmerId]?.first||'?')} (${x.f}${x.p?', '+ordinal(x.p):''})`).join(', ')}</span></span><span class="cnt">★ ${xs.length} <span class="chev">›</span></span></button>`}).join('')}
+    return `<button class="er team" data-go="${G({v:'swim',m:m.id,en:xs[0].en.id,from:{v:'sessions',m:m.id}})}"><span class="evn"><small>EVENT</small><b>${esc(n)}</b></span><span class="evm"><b>${esc(evName(e))}</b><span class="l2">${t?'~'+clock(hm(t))+' | ':''}${xs.map(x=>{const fi=x.en.data?.fin||{};const fp=parseInt(fi.p,10);return `${esc(S.swimmers[x.en.swimmerId]?.first||'?')} (${x.f}${fi.t?(fp?', '+ordinal(fp):'')+' · '+esc(fi.t):x.p?', '+ordinal(x.p):''})`}).join(', ')}</span></span><span class="cnt">★ ${xs.length} <span class="chev">›</span></span></button>`}).join('')}
 function evRows(m,sid){
   if(/-f$/.test(sid||'')&&UI.allEv!==true){const f=finRows(m,sid);if(f)return f}
   const s=(m.sessions||[]).find(x=>x.id===sid);const byN={};meetEntries(m.id).forEach(e=>(byN[e.n]??=[]).push(e));
@@ -828,7 +830,9 @@ function bindPanel(m,en,pm){
   const seedS=en.seedC==='L'?null:(sec(en.seed)??b?.s);const finS=sec(en.final);const drop=finS!=null&&seedS!=null?finS-seedS:null;
   const laps=(en.splits||[]).map((t,i,a)=>t-(a[i-1]||0));
   const tabs=[['details','Details'],['watch','Stopwatch'],['progress','Progress'],['notes',coach?'Coach notes':'Notes']];
-  p.innerHTML=`<div class="stats"><div><small>PLACE</small><b>${esc(data.place||'–')}</b></div><div><small>FINAL</small><b>${esc(en.final||'–')}</b></div><div><small>ENTRY</small><b>${en.seed?esc(en.seed)+(en.seedC==='L'?'L':''):b?fmt(b.s):'NT'}</b></div><div><small>DROP</small><b class="${drop!=null&&drop<0?'q-ok':''}">${drop==null?'–':(drop<0?'−':'+')+fmt(Math.abs(drop))}</b></div></div>
+  const fin=data.fin||{};const fS=sec(fin.t),fd=fS!=null&&finS!=null?fS-finS:null;
+  const finBand=fin.t?`<div class="stats fband"><div><small>PLACE</small><b>${esc(fin.p??'–')}</b></div><div><small>${fin.f?esc(fin.f)+' FINAL':'FINALS'}</small><b>${esc(fin.t)}</b></div><div><small>PRELIMS</small><b>${esc(en.final||'–')}</b></div><div><small>DROP</small><b class="${fd!=null&&fd<0?'q-ok':''}">${fd==null?'–':(fd<0?'−':'+')+fmt(Math.abs(fd))}</b></div></div><p class="bandl">Prelims</p>`:'';
+  p.innerHTML=`${finBand}<div class="stats${fin.t?' pband':''}"><div><small>PLACE</small><b>${esc(data.place||'–')}</b></div><div><small>${fin.t?'TIME':'FINAL'}</small><b>${esc(en.final||'–')}</b></div><div><small>ENTRY</small><b>${en.seed?esc(en.seed)+(en.seedC==='L'?'L':''):b?fmt(b.s):'NT'}</b></div><div><small>DROP</small><b class="${drop!=null&&drop<0?'q-ok':''}">${drop==null?'–':(drop<0?'−':'+')+fmt(Math.abs(drop))}</b></div></div>
    ${hlBlock(en,data)}
    <nav class="sub ptabs">${tabs.map(([k,l])=>`<button data-pt="${k}" aria-selected="${tab===k}">${l}</button>`).join('')}</nav><div id="pv"></div>`;
   p.querySelectorAll('[data-pt]').forEach(x=>x.onclick=()=>{UI.ptab=x.dataset.pt;bindPanel(m,en,pm)});
