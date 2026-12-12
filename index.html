@@ -1532,7 +1532,7 @@ let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame((
 render();
 }
 </script>
-<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (function(){const set=()=>{const pv=document.querySelector('.pvbar'),nv=document.querySelector('nav.tabs'),r=document.documentElement.style;
  r.setProperty('--pvh',(pv&&getComputedStyle(pv).position==='sticky'?pv.offsetHeight:0)+'px');if(nv)r.setProperty('--navh',(nv.offsetHeight-1)+'px')};
  addEventListener('resize',set);setInterval(set,1000);set()})();
