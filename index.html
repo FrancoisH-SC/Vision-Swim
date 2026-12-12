@@ -348,7 +348,7 @@ details.arch{margin-top:12px}details.arch summary{cursor:pointer;padding:6px 0}
 .home .crow{border-radius:12px;border:0;padding:8px 10px}
 .home .hsec{color:var(--ink);text-shadow:0 1px 3px var(--bg)}
 .news{cursor:pointer;margin:12px 0 0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--wtint) 55%,transparent);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
-.nh{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}.nh b{font-size:16px}.nh .lnk{min-height:32px}
+.nh{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}.news>.nh{background:color-mix(in srgb,var(--water) 26%,transparent);margin:-10px -12px 8px;padding:9px 12px;border-radius:14px 14px 0 0}.nh b{font-size:16px}.nh .lnk{min-height:32px}
 .ni{display:grid;gap:1px;width:100%;text-align:left;border:0;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);border-radius:0;background:none;padding:8px 0}
 .ni b{font-size:15px}.nb2{font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ni .small{font-size:12px}
@@ -505,8 +505,7 @@ function renderHome(app){
 </div>
   <div class="news" id="hmsg" role="button" tabindex="0"><div class="nh"><b>Messages</b><span class="chev">›</span></div>
   ${convs.map(c=>`<button class="ni hm" data-hm="${c.k}:${esc(c.id)}"><span class="hmr">${c.logo?'<span class="cav clogo"><img src="logo.png" alt=""></span>':cavHtml(c.id,c.av,c.ph)}<span class="cmid"><b>${esc(c.name)}</b><span class="nb2">${esc(names[c.l.uid]||c.l.name||(c.l.coach?'Coach':c.k==='d'?'Family':'Team'))}: ${esc(c.l.text||(c.l.img?"📷 Photo":""))}</span></span><span class="cside"><span class="small">${esc(new Date(c.l.ts).toDateString()===new Date().toDateString()?tclock(c.l.ts):new Date(c.l.ts).toLocaleDateString([], {month:'short',day:'numeric'}))}</span>${c.u?`<span class="ub">${c.u}</span>`:''}</span></span></button>`).join('')||'<p class="small" style="margin:4px 0 2px">No recent messages.</p>'}</div>
-  <button class="mcard hrec" id="hrec"><span class="hrr">${ico('trophy')}<b>Team records</b><span class="chev">›</span></span><span class="small">Fastest Vision Swim times and team rankings</span></button></div></div>`;
-  $('#hrec').onclick=openRecords;
+</div></div>`;
   if(next)$('#hnext').onclick=()=>{UI.tab='meets';UI.r={v:'meet',m:next.id};UI.mm=true;tabAria();push();render();try{window.scrollTo(0,0)}catch{}};
   app.querySelectorAll('[data-news]').forEach(b=>b.onclick=()=>showNews(b.dataset.news));
   const cardTap=(el,fn)=>{el.onclick=e=>{if(!e.target.closest('[data-news],[data-hm]'))fn()};el.onkeydown=e=>{if(e.key==='Enter'&&e.target===el)fn()}};
