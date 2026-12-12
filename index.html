@@ -152,7 +152,7 @@ dl.kv dt{color:var(--mute)}dl.kv dd{margin:0}
 <style>
 a.mrow2{color:inherit;text-decoration:none}
 .psh{display:flex;align-items:center;gap:10px;margin:12px 0 2px;padding-bottom:4px;border-bottom:2px solid var(--water)}.psh .evn{min-width:44px}.psr .psn{font-style:normal;font:600 18px 'Barlow Condensed';color:var(--mute);width:22px;text-align:center;flex:none}.psr{gap:10px}#psf{display:flex;gap:8px;align-items:center}#psf input{flex:1;min-width:0}
-.wmode{margin:2px 0 8px}.wmode .seg{display:flex}.wmode .seg button{flex:1}.wtags{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.wtags button{min-height:44px;font-size:14px;padding:4px}.wlb{display:inline-block;min-width:64px;font-weight:600}
+.wmode{margin:2px 0 8px}.wmode .seg{display:flex}.wmode .seg button{flex:1}.wtags{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:8px}.wtags [data-wt=Split]{grid-column:2}.wtags button{min-height:44px;font-size:14px;padding:4px}.wlb{display:inline-block;min-width:64px;font-weight:600}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden;flex-wrap:wrap}
 .seg button{border:0;border-radius:0;font-weight:600;font-size:14px}
 .seg button[aria-pressed=true]{background:var(--water);color:#fff}
@@ -870,7 +870,7 @@ function bindPanel(m,en,pm){
     if(SW.entry!==en.id)SW={run:false,t0:0,acc:0,laps:[],tags:[],raf:0,entry:en.id,mode:SW.mode};
     if(!(opts.includes(SW.mode)||SW.mode==='r'))SW.mode=opts.includes(50)?50:opts[0];
     const rnd=SW.mode==='r',seg=rnd?0:SW.mode,need=rnd?0:Math.round(D/seg);
-    const TAGS=['Reaction','Breakout','Turn in','Turn out','Split'];
+    const TAGS=['Reaction','Breakout','Turn in','Split','Turn out'];
     pv.innerHTML=`<div class="wmode"><div class="seg" role="group" aria-label="Split by">${opts.map(o=>`<button data-wm="${o}" aria-pressed="${SW.mode===o}">${o}s</button>`).join('')}<button data-wm="r" aria-pressed="${rnd}">Random</button></div></div>
      <div class="watch" id="wd">0.00</div><div class="row"><button class="btn-p" id="wgo">Start</button>${rnd?'':`<button id="wsp">Split</button>`}<button id="wun" aria-label="Undo last split">Undo</button><button id="wrs">Reset</button></div>
      ${rnd?`<div class="wtags">${TAGS.map(t=>`<button data-wt="${t}">${t}</button>`).join('')}</div>`:''}
