@@ -631,7 +631,7 @@ function pgSessions(app,r,m){
   const seg=`<div class="bar"><div class="seg" role="group" aria-label="Show"><button id="vSes" aria-pressed="${!swv}">Sessions</button><button id="vSw" aria-pressed="${swv}">Swimmers</button></div></div>`;
   UI.sx??=new Set();const all=UI.allEv===true;
   const sesRow=(id,title,sub,right)=>{const open=UI.sx.has(id);return `<div class="sesx${open?' open':''}"><button class="mrow2 sesh" data-sx="${esc(id)}" aria-expanded="${open}"><span><b>${title}</b><span class="small">${sub}</span></span><span class="cnt">${right} <span class="caret">${open?'▴':'▾'}</span></span></button>${open?`<div class="sesb"><div class="bar"><div class="seg" role="group" aria-label="Which events"><button data-ev="0" aria-pressed="${!all}">Our swimmers</button><button data-ev="1" aria-pressed="${all}">All events</button></div></div>${evRows(m,id)}</div>`:''}</div>`};
-  const body=swv?swimmerRows(m):`${(m.sessions||[]).map(s=>{const [st,cl]=sesStatus(s);const ours=(m.events||[]).filter(e=>e.s===s.id).reduce((a,e)=>a+(byN[e.n]?.length||0),0);
+  const body=swv?swimmerRows(m):`${(m.sessions||[]).map(s=>{const [st,cl]=sesStatus(s);const ours=(m.events||[]).filter(e=>e.s===s.id).reduce((a,e)=>a+(byN[e.n]?.length||0),0)+finalists(m,s.id).length;
     return sesRow(s.id,esc(s.name),`${esc(dshort(s.date))} | ${clock(hm(s.start))} | <span class="${cl}">${st}</span>`,ours?'★ '+ours:'')}).join('')}
   ${loose.length?sesRow('','Events with our swimmers','Session times not loaded yet',''):''}
   ${!(m.sessions||[]).length&&!loose.length?'<div class="empty">The schedule hasn\'t been loaded for this meet yet.</div>':''}`;
@@ -710,7 +710,15 @@ function pgPsych(app,r,m){
   if($('#psf'))$('#psf').onsubmit=async ev=>{ev.preventDefault();const v=$('#psl').value.trim();try{await db.doc('meets/'+m.id).update({psych:v});toast(v?'Psych sheet link saved':'Link removed')}catch(x){toast('Could not save: '+x.code)}};
 }
 
+function finalists(m,sid){if(!/-f$/.test(sid||''))return [];const base=sid.slice(0,-2);const pm=planMap(m);
+  return meetEntries(m.id).filter(en=>pm[en.n]?.s===base&&en.status!=='scr'&&!en.data?.fin?.scr).map(en=>{const p=parseInt(en.data?.place,10);const f=en.data?.fin?.f||(p>=1&&p<=12?'A':p>=13&&p<=24?'B':'');return f?{en,e:pm[en.n],f,p:p||null,proj:!en.data?.fin?.f}:null}).filter(Boolean)
+    .sort((a,b)=>parseInt(a.e.n,10)-parseInt(b.e.n,10)||String(a.e.n).localeCompare(String(b.e.n))||a.f.localeCompare(b.f)||(a.p||99)-(b.p||99))}
+function finRows(m,sid){const L=finalists(m,sid);if(!L.length)return '';const at=m.finAt?.[sid]||{};const by=new Map();L.forEach(x=>{if(!by.has(x.e.n))by.set(x.e.n,[]);by.get(x.e.n).push(x)});
+  const proj=L.some(x=>x.proj);
+  return (proj?'<p class="small" style="margin:6px 0 8px">Based on this morning\'s places: 1st–12th swim the A final, 13th–24th the B final. Final once the meet confirms.</p>':'')+[...by].map(([n,xs])=>{const e=xs[0].e;const t=at[parseInt(n,10)];
+    return `<button class="er team" data-go="${G({v:'swim',m:m.id,en:xs[0].en.id,from:{v:'sessions',m:m.id}})}"><span class="evn"><small>EVENT</small><b>${esc(n)}</b></span><span class="evm"><b>${esc(evName(e))}</b><span class="l2">${t?'~'+clock(hm(t))+' | ':''}${xs.map(x=>`${esc(S.swimmers[x.en.swimmerId]?.first||'?')} (${x.f}${x.p?', '+ordinal(x.p):''})`).join(', ')}</span></span><span class="cnt">★ ${xs.length} <span class="chev">›</span></span></button>`}).join('')}
 function evRows(m,sid){
+  if(/-f$/.test(sid||'')&&UI.allEv!==true){const f=finRows(m,sid);if(f)return f}
   const s=(m.sessions||[]).find(x=>x.id===sid);const byN={};meetEntries(m.id).forEach(e=>(byN[e.n]??=[]).push(e));
   const all=UI.allEv===true;const plan=s?sessionPlan(m,s.id):(m.events||[]).filter(e=>!e.s).sort(natCmp);
   return plan.filter(e=>all||byN[e.n]).map(e=>{const t=byN[e.n]||[];return `<button class="er${t.length?' team':''}" data-go="${G({v:'event',m:m.id,s:sid,e:e.n})}"><span class="evn"><small>EVENT</small><b>${esc(e.n)}</b></span><span class="evm"><b>${esc(evName(e))}</b><span class="l2">${e.heats?e.heats+' heat'+(e.heats===1?'':'s'):'Heats TBA'}${e.start!=null?' | ~'+clock(e.start):''}${t.length?' | '+t.map(x=>esc(S.swimmers[x.swimmerId]?.first||'?')+(x.status==='go'?' ✓':x.status==='scr'?' (scr)':'')).join(', '):''}</span></span><span class="cnt">${t.length?'★ '+t.length:''} <span class="chev">›</span></span></button>`}).join('')||'<div class="empty">None of our swimmers are in this session.</div>';
@@ -722,7 +730,7 @@ function pgSession(app,r,m){
   const rows=plan.filter(e=>all||byN[e.n]).map(e=>{const t=byN[e.n]||[];return `<button class="er${t.length?' team':''}" data-go="${G({v:'event',m:m.id,s:r.s,e:e.n})}"><span class="evn"><small>EVENT</small><b>${esc(e.n)}</b></span><span class="evm"><b>${esc(evName(e))}</b><span class="l2">${e.heats?e.heats+' heat'+(e.heats===1?'':'s'):'Heats TBA'}${e.start!=null?' | ~'+clock(e.start):''}${t.length?' | '+t.map(x=>esc(S.swimmers[x.swimmerId]?.first||'?')+(x.status==='go'?' ✓':x.status==='scr'?' (scr)':'')).join(', '):''}</span></span><span class="cnt">${t.length?'★ '+t.length:''} <span class="chev">›</span></span></button>`}).join('');
   app.innerHTML=`${navbar(s?esc(s.name):'Events',s?`${esc(dshort(s.date))} | warm-up ${clock(hm(s.warm||s.start))} | start ${clock(hm(s.start))} | <span class="${cl}">${st}</span>`:esc(m.name))}
   <div class="bar"><div class="seg" role="group" aria-label="Which events"><button id="evTeam" aria-pressed="${!all}">Our swimmers</button><button id="evAll" aria-pressed="${all}">All events</button></div></div>
-  ${rows||'<div class="empty">None of our swimmers are in this session.</div>'}`;
+  ${(!all&&s&&/-f$/.test(s.id)&&finRows(m,s.id))||rows||'<div class="empty">None of our swimmers are in this session.</div>'}`;
   $('#evTeam').onclick=()=>{UI.allEv=false;render()};$('#evAll').onclick=()=>{UI.allEv=true;render()};
 }
 
