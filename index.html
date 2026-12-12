@@ -658,7 +658,7 @@ function pgResults(app,r,m){
   const ses=(m.sessions||[]);const done=x=>x.final||x.data?.fin?.t;
   const card=(en,e,round)=>{const sw=S.swimmers[en.swimmerId]||{name:'?'};const nm=sw.first&&sw.last?sw.first+' '+sw.last:sw.name;
     const t=round==='finals'?en.data?.fin?.t:en.final,p=round==='finals'?en.data?.fin?.p:en.data?.place;const sd=sec(en.seed),ft=sec(t);const dd=sd&&ft&&en.seedC!=='L'?ft-sd:null;
-    const d=resDoc(m,e,round);const lbl='';
+    const d=resDoc(m,e,round);const lbl=round==='finals'&&en.data?.fin?.f?' · '+esc(en.data.fin.f)+' final':'';
     return `<div class="rsc"><div class="rsh"><span class="evn"><small>EVENT</small><b>${esc(e.n)}</b></span><span class="rsm"><b>${esc(nm)}</b><span class="small">${esc(evName(e))}${lbl}</span></span>
       <span class="rsr">${t?`<b class="rst2">${esc(t)}</b><span class="small">${p?ordinal(p)+' place':''}${dd!=null?` · <span class="${dd<0?'drop':'add'}">${dd<0?'−':'+'}${Math.abs(dd).toFixed(2)}</span>`:''}</span>`:'<span class="small">No result yet</span>'}</span></div>
       ${d?`<details class="psfull"><summary>Full results · ${(d.rows||[]).length} swimmers</summary>${resTable(d,nm)}</details>`:t&&m.liveUrl?`<a class="small lnk" href="${esc(m.liveUrl.replace(/\/s\/\d+$/,'')+'/e/'+parseInt(e.n,10)+'/'+round)}" target="_blank" rel="noopener">Full results in SMP ↗</a>`:''}</div>`};
