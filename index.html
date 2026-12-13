@@ -666,7 +666,7 @@ function pgResults(app,r,m){
       ${d?`<details class="psfull"><summary>Full results · ${(d.rows||[]).length} swimmers</summary>${resTable(d,nm)}</details>`:t&&m.liveUrl?`<a class="small lnk" href="${esc(m.liveUrl.replace(/\/s\/\d+$/,'')+'/e/'+parseInt(e.n,10)+'/'+round)}" target="_blank" rel="noopener">Full results in SMP ↗</a>`:''}</div>`};
   UI.rso??={};let lastIn=null;
   const blocks=ses.map(x=>{const round=/-f$/.test(x.id)?'finals':'prelims';const base=round==='finals'?x.id.replace(/-f$/,''):x.id;
-    const rows=list.filter(en=>pm[en.n]?.s===base).filter(en=>round==='prelims'||en.data?.fin).sort((a,b)=>natCmp(pm[a.n],pm[b.n]));
+    const rows=list.filter(en=>pm[en.n]?.s===base).filter(en=>round==='prelims'||(en.data?.fin&&!en.data.fin.scr)).sort((a,b)=>natCmp(pm[a.n],pm[b.n]));
     if(!rows.length)return '';const n=rows.filter(en=>round==='finals'?en.data?.fin?.t:en.final).length;
     if(n)lastIn=x.id;return {id:x.id,html:`<summary class="psh"><b>${esc(x.name)}</b><span class="small">${n} of ${rows.length} in</span><span class="chev rsxc">▾</span></summary>${rows.map(en=>card(en,pm[en.n],round)).join('')}`}}).filter(Boolean)
     .map(b=>{const k=m.id+'|'+b.id;const open=UI.rso[k]??(b.id===lastIn);return `<details class="rsx" data-rso="${esc(k)}"${open?' open':''}>${b.html}</details>`}).join('');
