@@ -253,7 +253,7 @@ dialog h3{margin:0 0 8px;font-size:24px}
 .pvnav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;background:#0006;color:#fff;border:0;border-radius:50%;width:44px;height:44px;font-size:28px;line-height:40px;padding:0}.pvp{left:10px}.pvnx{right:10px}@media (pointer:coarse){.pvnav{display:none}}
 .tfw{font-size:12px;font-style:italic;color:var(--mute);padding:0 6px 2px}.timg{-webkit-touch-callout:none;user-select:none}
 .rxmore{font-size:22px;color:var(--mute)}.rxgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:4px;max-height:38vh;overflow-y:auto;padding:6px 0 8px;border-bottom:1px solid var(--line)}.rxgrid[hidden]{display:none}.rxgrid .rxb{width:auto;height:44px;font-size:24px;border:0;background:none;padding:0;min-height:0}
-.rsc{border-bottom:1px solid var(--line);padding:10px 0}.rsh{display:flex;gap:10px;align-items:center}.rsm{flex:1;min-width:0;display:flex;flex-direction:column}.rsr{text-align:right;display:flex;flex-direction:column}.rst2{font:700 20px 'Barlow Condensed',sans-serif}.drop{color:#3fb97a;font-weight:700}.add{color:var(--mute)}.rst tr.rsec td{font-weight:800;font-size:11px;letter-spacing:.06em;color:var(--mute);padding-top:10px}.rst tr.me td{font-weight:800}.rsc .psfull{margin-top:6px}
+.rsx>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px}.rsx>summary::-webkit-details-marker{display:none}.rsx>summary .rsxc{margin-left:auto;transition:transform .2s}.rsx[open]>summary .rsxc{transform:rotate(180deg)}.rsx{margin-bottom:6px}.rsc{border-bottom:1px solid var(--line);padding:10px 0}.rsh{display:flex;gap:10px;align-items:center}.rsm{flex:1;min-width:0;display:flex;flex-direction:column}.rsr{text-align:right;display:flex;flex-direction:column}.rst2{font:700 20px 'Barlow Condensed',sans-serif}.drop{color:#3fb97a;font-weight:700}.add{color:var(--mute)}.rst tr.rsec td{font-weight:800;font-size:11px;letter-spacing:.06em;color:var(--mute);padding-top:10px}.rst tr.me td{font-weight:800}.rsc .psfull{margin-top:6px}
 .splitf{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-top:8px}.splitf label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);flex:1}.splitf .row{margin-top:8px}
 .slot .dur{flex:1 0 auto;font-size:13px;font-weight:700;color:var(--water);white-space:nowrap;padding-left:2px;text-align:center}
 .tmsum{color:var(--water);font-size:13px}.tmedit{display:flex;align-items:flex-end;gap:10px;margin:2px 0 8px}.tmedit label{display:flex;flex-direction:column;font-size:11.5px;color:var(--mute);width:64px}.tmedit input{min-height:32px;height:32px;padding:2px 8px;text-align:center;font-size:15px}.tmedit .small{flex:1;padding-bottom:6px}
@@ -664,14 +664,17 @@ function pgResults(app,r,m){
     return `<div class="rsc"><div class="rsh"><span class="evn"><small>EVENT</small><b>${esc(e.n)}</b></span><span class="rsm"><b>${esc(nm)}</b><span class="small">${esc(evName(e))}${lbl}</span></span>
       <span class="rsr">${t?`<b class="rst2">${esc(t)}</b><span class="small">${p?ordinal(p)+' place':''}${dd!=null?` · <span class="${dd<0?'drop':'add'}">${dd<0?'−':'+'}${Math.abs(dd).toFixed(2)}</span>`:''}</span>`:'<span class="small">No result yet</span>'}</span></div>
       ${d?`<details class="psfull"><summary>Full results · ${(d.rows||[]).length} swimmers</summary>${resTable(d,nm)}</details>`:t&&m.liveUrl?`<a class="small lnk" href="${esc(m.liveUrl.replace(/\/s\/\d+$/,'')+'/e/'+parseInt(e.n,10)+'/'+round)}" target="_blank" rel="noopener">Full results in SMP ↗</a>`:''}</div>`};
+  UI.rso??={};let lastIn=null;
   const blocks=ses.map(x=>{const round=/-f$/.test(x.id)?'finals':'prelims';const base=round==='finals'?x.id.replace(/-f$/,''):x.id;
     const rows=list.filter(en=>pm[en.n]?.s===base).filter(en=>round==='prelims'||en.data?.fin).sort((a,b)=>natCmp(pm[a.n],pm[b.n]));
     if(!rows.length)return '';const n=rows.filter(en=>round==='finals'?en.data?.fin?.t:en.final).length;
-    return `<div class="psh"><b>${esc(x.name)}</b><span class="small">${n} of ${rows.length} in</span></div>${rows.map(en=>card(en,pm[en.n],round)).join('')}`}).join('');
+    if(n)lastIn=x.id;return {id:x.id,html:`<summary class="psh"><b>${esc(x.name)}</b><span class="small">${n} of ${rows.length} in</span><span class="chev rsxc">▾</span></summary>${rows.map(en=>card(en,pm[en.n],round)).join('')}`}}).filter(Boolean)
+    .map(b=>{const k=m.id+'|'+b.id;const open=UI.rso[k]??(b.id===lastIn);return `<details class="rsx" data-rso="${esc(k)}"${open?' open':''}>${b.html}</details>`}).join('');
   const seg=mine.length?`<div class="bar"><div class="seg" role="group" aria-label="Results view"><button data-rsv="me" aria-pressed="${mode==='me'}">My swimmer${mine.length>1?'s':''}</button><button data-rsv="team" aria-pressed="${mode==='team'}">Whole team</button></div></div>`:'';
   app.innerHTML=`${navbar('Results',esc(m.name))}${seg}${blocks||'<div class="empty">No results yet. They show up here as each session finishes.</div>'}<p class="small" style="margin-top:14px">Unofficial until the meet posts official results.</p>`;
   $('#nback').onclick=navBack;
   app.querySelectorAll('[data-rsv]').forEach(b=>b.onclick=()=>{UI.rsv[m.id]=b.dataset.rsv;render()});
+  app.querySelectorAll('[data-rso]').forEach(d=>d.ontoggle=()=>{UI.rso[d.dataset.rso]=d.open});
 }
 const ordinal=n=>{n=+n;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
 const PSY={};
