@@ -649,13 +649,15 @@ function swimmerRows(m){
     const days=(m.sessions||[]).filter(x=>by[id].some(e=>pm[e.n]?.s===x.id)).map(x=>{const l=lv.filter(e=>pm[e.n]?.s===x.id);const ok=l.length&&l.every(e=>e.status==='go');return `<span class="dayk${ok?' ok':''}">${esc(dayOf(m,{s:x.id}))}${ok?' ✓':''}</span>`}).join('');
     return `<button class="mrow2" data-go="${G({v:'swimmer',m:m.id,sw:id})}"><span><span class="nmr"><b>${esc(sw.last?sw.last+', '+sw.first:sw.name)}</b>${go?' <span class="gok" title="Going" aria-label="Going">✓</span>':''}${nsc?` <span class="scrt">${nsc} SCR</span>`:''}</span><span class="small">${sw.sex==='F'?'Girl':'Boy'} ${esc(sw.age||'')}${sw.group?' · '+esc(sw.group):''}</span>${days?`<span class="daykr">${days}</span>`:''}</span><span class="cnt">${by[id].length} event${by[id].length===1?'':'s'} <span class="chev">›</span></span></button>`}).join('')||'<div class="empty">No team entries loaded yet.</div>';
 }
-function resDoc(m,e,round){const n=parseInt(e.n,10),ag=e.ag&&/13-14|15 & Over/.test(e.ag)?e.ag:'';return (S.results||{})[`${m.id}__${n}__${round}${ag?'__'+(ag==='13-14'?'1314':'15o'):''}`]}
+const RESF={};function loadResFile(mid){if(RESF[mid])return;RESF[mid]={};fetch(`results/${encodeURIComponent(mid)}.json`,{cache:'no-cache'}).then(r=>r.ok?r.json():{}).then(j=>{RESF[mid]=j||{};render()}).catch(()=>{})}
+function allRes(m){loadResFile(m.id);const f=RESF[m.id]||{},o={...f};Object.entries(S.results||{}).forEach(([k,v])=>{if(k.startsWith(m.id+'__'))o[k]={...(f[k]||{}),...v,sid:v.sid||f[k]?.sid}});return o}
+function resDoc(m,e,round){const n=parseInt(e.n,10),ag=e.ag&&/13-14|15 & Over/.test(e.ag)?e.ag:'';return allRes(m)[`${m.id}__${n}__${round}${ag?'__'+(ag==='13-14'?'1314':'15o'):''}`]}
 function resTable(d,hlName){let sec0='';return `<table class="pst rst">${(d.rows||[]).map(r=>{const h=r.f&&r.f!==sec0?`<tr class="rsec"><td colspan="4">${esc(r.f)}</td></tr>`:'';sec0=r.f||sec0;
   const us=/^Vision Swim/i.test(r.team||'');const me=hlName&&r.name===hlName;return h+`<tr class="${us?'us':''}${me?' me':''}"><td class="r">${esc(r.p||'')}</td><td>${esc(r.name)}<span class="small"> ${esc((r.team||'').replace(/^Vision Swim$/,'Vision'))}${r.age?' · '+esc(r.age):''}</span></td><td class="r t">${esc(r.t||'')}</td><td class="r small">${esc(r.d||'')}</td></tr>`}).join('')}</table>`}
 function pgResults(app,r,m){
   const pm=planMap(m);const all=meetEntries(m.id).filter(e=>e.status!=='scr');
   const mine=[...new Set(all.map(e=>e.swimmerId))].filter(id=>mySids().includes(id));
-  UI.rsv??={};let mode=UI.rsv[m.id]||(!coach&&mine.length?'me':'team');if(mode==='me'&&!mine.length)mode='team';
+  UI.rsv??={};let mode=UI.rsv[m.id]||(!coach&&mine.length?'me':'team');if(mode==='me'&&!mine.length)mode='team';const RA=allRes(m);
   const list=mode==='me'?all.filter(e=>mine.includes(e.swimmerId)):all;
   const ses=(m.sessions||[]);const done=x=>x.final||x.data?.fin?.t;
   const card=(en,e,round)=>{const sw=S.swimmers[en.swimmerId]||{name:'?'};const nm=sw.first&&sw.last?sw.first+' '+sw.last:sw.name;
@@ -670,7 +672,13 @@ function pgResults(app,r,m){
     if(!rows.length)return '';const n=rows.filter(en=>round==='finals'?en.data?.fin?.t:en.final).length;
     if(n)lastIn=x.id;return {id:x.id,html:`<summary class="psh"><b>${esc(x.name)}</b><span class="small">${n} of ${rows.length} in</span><span class="chev rsxc">▾</span></summary>${rows.map(en=>card(en,pm[en.n],round)).join('')}`}}).filter(Boolean)
     .map(b=>{const k=m.id+'|'+b.id;const open=UI.rso[k]??(b.id===lastIn);return `<details class="rsx" data-rso="${esc(k)}"${open?' open':''}>${b.html}</details>`}).join('');
-  const seg=mine.length?`<div class="bar"><div class="seg" role="group" aria-label="Results view"><button data-rsv="me" aria-pressed="${mode==='me'}">My swimmer${mine.length>1?'s':''}</button><button data-rsv="team" aria-pressed="${mode==='team'}">Whole team</button></div></div>`:'';
+  const seg=`<div class="bar"><div class="seg" role="group" aria-label="Results view">${mine.length?`<button data-rsv="me" aria-pressed="${mode==='me'}">My swimmer${mine.length>1?'s':''}</button>`:''}<button data-rsv="team" aria-pressed="${mode==='team'}">Whole team</button><button data-rsv="all" aria-pressed="${mode==='all'}">All events</button></div></div>`;
+  if(mode==='all'){const sidOf=d=>{if(d.sid)return d.sid;const e=Object.values(pm).find(x=>parseInt(x.n,10)===d.ev);return e?(d.round==='finals'?e.s+'-f':e.s):''};
+    const docs=Object.entries(RA).filter(([k,d])=>(d.rows||[]).length);let last=null;
+    const bl=ses.map(x=>{const L=docs.filter(([k,d])=>sidOf(d)===x.id).sort((a,b)=>a[1].ev-b[1].ev||a[0].localeCompare(b[0]));if(!L.length)return '';last=x.id;return {id:x.id,html:`<summary class="psh"><b>${esc(x.name)}</b><span class="small">${L.length} events</span><span class="chev rsxc">▾</span></summary>${L.map(([k,d])=>{const us=d.rows.some(r=>/^Vision Swim/i.test(r.team||''));return `<details class="psfull"><summary>${us?'★ ':''}Event ${esc(d.ev)} · ${esc(d.title||'')} · ${d.rows.length}</summary>${resTable(d)}</details>`}).join('')}`}}).filter(Boolean)
+      .map(b=>{const k=m.id+'|all|'+b.id;const open=UI.rso[k]??(b.id===last);return `<details class="rsx" data-rso="${esc(k)}"${open?' open':''}>${b.html}</details>`}).join('');
+    app.innerHTML=`${navbar('Results',esc(m.name))}${seg}${bl||'<div class="empty">Full event results show up here once they are loaded.</div>'}<p class="small" style="margin-top:14px">★ events had a Vision swimmer. Unofficial until the meet posts official results.</p>`;
+    $('#nback').onclick=navBack;app.querySelectorAll('[data-rsv]').forEach(b=>b.onclick=()=>{UI.rsv[m.id]=b.dataset.rsv;render()});app.querySelectorAll('[data-rso]').forEach(d=>d.ontoggle=()=>{UI.rso[d.dataset.rso]=d.open});return}
   app.innerHTML=`${navbar('Results',esc(m.name))}${seg}${blocks||'<div class="empty">No results yet. They show up here as each session finishes.</div>'}<p class="small" style="margin-top:14px">Unofficial until the meet posts official results.</p>`;
   $('#nback').onclick=navBack;
   app.querySelectorAll('[data-rsv]').forEach(b=>b.onclick=()=>{UI.rsv[m.id]=b.dataset.rsv;render()});
