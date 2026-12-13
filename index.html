@@ -718,7 +718,7 @@ function finalists(m,sid){if(!/-f$/.test(sid||''))return [];const base=sid.slice
 function finRows(m,sid){const L=finalists(m,sid);if(!L.length)return '';const at=m.finAt?.[sid]||{};const by=new Map();L.forEach(x=>{if(!by.has(x.e.n))by.set(x.e.n,[]);by.get(x.e.n).push(x)});
   const proj=L.some(x=>x.proj);
   return (proj?'<p class="small" style="margin:6px 0 8px">Based on this morning\'s places: 1st–12th swim the A final, 13th–24th the B final. Final once the meet confirms.</p>':'')+[...by].map(([n,xs])=>{const e=xs[0].e;const t=at[parseInt(n,10)];
-    return `<button class="er team" data-go="${G({v:'swim',m:m.id,en:xs[0].en.id,from:{v:'sessions',m:m.id}})}"><span class="evn"><small>EVENT</small><b>${esc(n)}</b></span><span class="evm"><b>${esc(evName(e))}</b><span class="l2">${t?'~'+clock(hm(t))+' | ':''}${xs.map(x=>{const fi=x.en.data?.fin||{};const fp=parseInt(fi.p,10);return `${esc(S.swimmers[x.en.swimmerId]?.first||'?')} (${x.f}${fi.t?(fp?', '+ordinal(fp):'')+' · '+esc(fi.t):(fi.h?' · H'+esc(fi.h)+'/L'+esc(fi.l??'–'):x.p?', '+ordinal(x.p):'')})`}).join(', ')}</span></span><span class="cnt">★ ${xs.length} <span class="chev">›</span></span></button>`}).join('')}
+    return `<button class="er team" data-go="${G(xs.length>1?{v:'event',m:m.id,s:sid,e:n,fin:1}:{v:'swim',m:m.id,en:xs[0].en.id,from:{v:'sessions',m:m.id}})}"><span class="evn"><small>EVENT</small><b>${esc(n)}</b></span><span class="evm"><b>${esc(evName(e))}</b><span class="l2">${t?'~'+clock(hm(t))+' | ':''}${xs.map(x=>{const fi=x.en.data?.fin||{};const fp=parseInt(fi.p,10);return `${esc(S.swimmers[x.en.swimmerId]?.first||'?')} (${x.f}${fi.t?(fp?', '+ordinal(fp):'')+' · '+esc(fi.t):(fi.h?' · H'+esc(fi.h)+'/L'+esc(fi.l??'–'):x.p?', '+ordinal(x.p):'')})`}).join(', ')}</span></span><span class="cnt">★ ${xs.length} <span class="chev">›</span></span></button>`}).join('')}
 function evRows(m,sid){
   if(/-f$/.test(sid||'')&&UI.allEv!==true){const f=finRows(m,sid);if(f)return f}
   const s=(m.sessions||[]).find(x=>x.id===sid);const byN={};meetEntries(m.id).forEach(e=>(byN[e.n]??=[]).push(e));
@@ -738,6 +738,10 @@ function pgSession(app,r,m){
 
 function pgEvent(app,r,m){
   const pm=planMap(m);const e=pm[r.e];if(!e){go({v:'sessions',m:m.id});return}
+  if(r.fin){const L=finalists(m,r.s).filter(x=>String(x.e.n)===String(r.e)).sort((a,b)=>(b.en.data?.fin?.h??0)-(a.en.data?.fin?.h??0)||a.f.localeCompare(b.f)||(a.p||99)-(b.p||99));const ses=(m.sessions||[]).find(x=>x.id===r.s);
+    app.innerHTML=`${navbar('Event '+esc(e.n),esc(evName(e)))}<div class="kvline">${esc(ses?.name||'Finals')}</div>
+    ${L.map(x=>{const en=x.en,fi=en.data?.fin||{},sw=S.swimmers[en.swimmerId]||{name:'?'};const fp=parseInt(fi.p,10);
+      return `<button class="mrow2" data-go="${G({v:'swim',m:m.id,en:en.id,from:{v:'event',m:m.id,s:r.s,e:r.e,fin:1}})}"><span><b>${esc(sw.last?sw.last+', '+sw.first:sw.name)}</b><span class="small">${x.f} final${fi.h?' · H'+esc(fi.h)+' / L'+esc(fi.l??'–'):''} · prelims ${esc(en.final||'–')}${x.p?' ('+ordinal(x.p)+')':''}</span></span><span class="cnt">${fi.t?`<span class="fin">${esc(fi.t)}${fp?' · '+ordinal(fp):''}</span>`:''} <span class="chev">›</span></span></button>`}).join('')||'<div class="empty">No Vision finalists in this event.</div>'}`;return}
   const ents=meetEntries(m.id).filter(x=>String(x.n)===String(r.e)).sort((a,b)=>(a.heat||0)-(b.heat||0));
   const day=dayOf(m,e);const est=e.start;
   app.innerHTML=`${navbar('Event '+esc(e.n),esc(evName(e)))}<div class="kvline">${esc(day)} ${est!=null?'· ~'+clock(est):'· time TBA'} · ${e.heats?e.heats+' heats':'heats TBA'}</div>
