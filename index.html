@@ -585,7 +585,7 @@ function render(){
     if(r.v!=='meet')UI.mm=true;
     nb.insertAdjacentHTML('beforeend',`<button class="mtog" aria-label="${UI.mm?'Hide':'Show'} meet menu" aria-expanded="${!!UI.mm}">${UI.mm?'▴':'▾'}</button>`);
     if(UI.mm&&r.v!=='chat'){nb.insertAdjacentHTML('afterend',meetMenu(m,r.v));const mm=nb.nextElementSibling,cur=mm&&mm.querySelector('.mrow2.cur');
-      if(cur){const box=document.createElement('div');box.className='mdrop';let n=mm.nextSibling;while(n){const nx=n.nextSibling;box.appendChild(n);n=nx}cur.after(box);if(['sessions','session','event','swimmers','swimmer','swim','hw'].includes(r.v)){let z=box.nextSibling;while(z){const nx=z.nextSibling;if(!(z.classList&&z.classList.contains('aprow')))z.remove();z=nx}}}}
+      if(cur){const box=document.createElement('div');box.className='mdrop';let n=mm.nextSibling;while(n){const nx=n.nextSibling;box.appendChild(n);n=nx}cur.after(box);if(r.v!=='meet'){let z=box.nextSibling;while(z){const nx=z.nextSibling;if(!(z.classList&&z.classList.contains('aprow')))z.remove();z=nx}}}}
     const tog=()=>{if(UI.mm&&r.v!=='meet'){UI.r={v:'meet',m:m.id};UI.mm=false;push();render();return}UI.mm=!UI.mm;try{const h=history.state;if(h&&h.vs)history.replaceState({...h,vs:snap()},'')}catch{}render()};nb.querySelector('.mtog').onclick=tog;const t=nb.querySelector('.nbt');t.style.cursor='pointer';t.onclick=tog;
   }
   app.querySelectorAll('[data-go]').forEach(el=>el.onclick=()=>go(JSON.parse(el.dataset.go)));
