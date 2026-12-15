@@ -15,7 +15,7 @@
     el.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{mode=b.dataset.m;el.querySelectorAll('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));
       el.querySelector('.vsl-name').hidden=mode!=='up';$('#vslgo').textContent=mode==='up'?'Create account':'Sign in';el.querySelector('[name=pw]').autocomplete=mode==='up'?'new-password':'current-password';msg('')});
     $('#vslforgot').onclick=async()=>{const e=el.querySelector('[name=email]').value.trim();if(!e)return msg('Type your email first, then tap Forgot password.');
-      const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.href.split('#')[0]});msg(error?error.message:'Check your email for a link to set a new password.')};
+      const {error}=await sb.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});msg(error?error.message:'Check your email for a link to set a new password.')};
     $('#vslf').onsubmit=async ev=>{ev.preventDefault();const f=Object.fromEntries(new FormData(ev.target));const email=f.email.trim().toLowerCase();$('#vslgo').disabled=true;msg('');
       try{
         if(mode==='up'){const {data:ok}=await sb.rpc('email_on_roster',{e:email});
