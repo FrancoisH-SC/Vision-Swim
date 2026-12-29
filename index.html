@@ -756,7 +756,7 @@ const WTPL=[
   {k:'im',t:'IM day',sub:'1,400 yards · all four strokes',b:[{t:'Warm-up',n:1,d:200,st:'FR',ef:'E'},{t:'IM order',n:4,d:100,st:'IM',ef:'A',note:'Focus on clean turns between strokes'},{t:'Main set',n:8,d:50,st:'CH',ef:'A',note:'2 of each stroke, fly-back-breast-free'},{t:'Kick',n:4,d:50,st:'KK',ef:'E'},{t:'Cool-down',n:1,d:200,st:'CH',ef:'E'}]}
 ];
 const wkList=()=>Object.entries(S.wk||{}).map(([id,w])=>({id,...w}));
-const wkMine=()=>wkList().filter(w=>w.uid===me).sort((a,b)=>(b.ts||0)-(a.ts||0));
+const wkMine=()=>{const k=coach?[]:mySids();return wkList().filter(w=>w.uid===me||(w.sids||[]).some(id=>k.includes(id))).sort((a,b)=>(b.ts||0)-(a.ts||0))};
 const swName=id=>{const sw=S.swimmers[id];return S.prof['sw-'+id]?.nick||sw?.first||sw?.name||'Swimmer'};
 const wkRows=w=>(w.blocks||[]).filter(r=>+r.n&&+r.d);
 const wkYards=w=>wkRows(w).reduce((a,r)=>a+r.n*r.d,0);
@@ -772,7 +772,7 @@ function wkRowTxt(r){const ef=effOf(r.ef);return `<b>${r.n>1?esc(r.n)+' × ':''}
 function renderWorkouts(app,head){
   const w=UI.wk&&S.wk?.[UI.wk]?{id:UI.wk,...S.wk[UI.wk]}:null;if(w){wkDay(app,w);return}
   const mine=wkMine();const fam=coach?wkList().filter(x=>x.uid!==me).sort((a,b)=>(b.ts||0)-(a.ts||0)):[];
-  const card=x=>{const last=(x.done||[]).slice(-1)[0];return `<button class="mcard" data-wk="${esc(x.id)}"><span class="mdate">${ico('swim')} ${(x.sids||[]).map(swName).map(esc).join(', ')||'No swimmer picked'}${x.date?' · '+esc(pDay(x.date)):''}</span><b>${esc(x.title||'Workout')}</b><span class="small">${wkRows(x).length} sets · ${wkYards(x).toLocaleString()} yards${(x.done||[]).length?` · done ${x.done.length}× · last ${esc(dshort(last))}`:''}${coach&&x.uid!==me?' · '+esc(x.by||'family'):''}</span></button>`};
+  const card=x=>{const last=(x.done||[]).slice(-1)[0];return `<button class="mcard" data-wk="${esc(x.id)}"><span class="mdate">${ico('swim')} ${(x.sids||[]).map(swName).map(esc).join(', ')||'No swimmer picked'}${x.date?' · '+esc(pDay(x.date)):''}</span><b>${esc(x.title||'Workout')}</b><span class="small">${wkRows(x).length} sets · ${wkYards(x).toLocaleString()} yards${(x.done||[]).length?` · done ${x.done.length}× · last ${esc(dshort(last))}`:''}${x.uid!==me?' · '+esc(coach?(x.by||'family'):'from your coach'):''}</span></button>`};
   const kids=coach?[]:mySids();
   app.innerHTML=`${head}
   <div class="row pbar"><button class="btn-s" id="wnew">+ New workout</button></div>
