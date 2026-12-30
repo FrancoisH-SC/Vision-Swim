@@ -93,7 +93,7 @@ nav.tabs button[disabled]{opacity:.45;cursor:default}
 .pbar{gap:6px;flex-wrap:wrap;margin:8px 0}
 .pset{margin:8px 0 4px;font-size:15px}.pnote{margin:4px 0;font-size:13px;color:var(--mute)}
 .ptg{gap:10px}.ptg .t{font:700 19px 'Barlow Condensed',sans-serif;color:var(--water);margin-left:auto}.ptgs{border-top:1px solid var(--line);margin-top:6px}
-.pmiss{color:#d9534f;font-size:12px}.ptight{color:#c88a00;font-size:12px}.soon{color:var(--water)}
+.pmiss{color:#d9534f;font-size:12px}.plhit{color:#1e8a4c;font-weight:700}.plmiss{color:#c88a00;font-weight:700}.plin{width:68px;text-align:center}.wkh{margin:14px 2px 4px;font-weight:700;font-size:13px;color:var(--muted,#667)}.ptight{color:#c88a00;font-size:12px}.soon{color:var(--water)}
 .pblk{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:10px 0;display:grid;gap:6px;min-width:0}
 .pbh{display:flex;gap:6px;align-items:center}.pbh input[data-f=t]{flex:1;min-width:0}.pbh input[data-f=min]{width:64px}
 .pgrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pgrow select,.pgrow input,.pblk input,.pblk select{font-size:16px;padding:6px}
@@ -662,10 +662,11 @@ function renderTeamPractice(app,head){
   const up=all.filter(p=>p.date>=t).sort((a,b)=>a.date<b.date?-1:1),past=all.filter(p=>p.date<t).sort((a,b)=>a.date<b.date?1:-1);
   const card=p=>{const d=Math.round((pd(p.date)-pd(t))/864e5);const when=d===0?'Today':d===1?'Tomorrow':'';
     return `<button class="mcard" data-prac="${esc(p.id)}"><span class="mdate">${ico('swim')} ${esc(pDay(p.date))}${p.start?' · '+esc(clock(hm(p.start))):''}${when?` · <b class="soon">${when}</b>`:''}</span><b>${esc(p.title||p.site+' practice')}</b><span class="small">${esc(p.site||'')} · ${(p.groups||[]).map(esc).join(', ')}</span></button>`};
-  app.innerHTML=`${head}${coach?'<div class="row pbar"><button class="btn-s" id="pnew">+ Team practice</button></div>':''}
-  ${up.map(card).join('')||`<div class="empty">${coach?'No practices posted yet. Tap + Team practice to write tonight\'s set.':'No practice posted yet. Your coach will add the set here.'}</div>`}
+  let wk='';const upH=up.map(p=>{const w=weekOf(p.date);const h=w!==wk?`<div class="wkh">Week of ${esc(dmd(w))}</div>`:'';wk=w;return h+card(p)}).join('');
+  app.innerHTML=`${head}${coach?`<div class="row pbar"><button class="btn-s" id="pnew">+ Team practice</button><button class="btn-s" id="pweek">Plan a week</button><button class="btn-s" id="plib">Library${libList().length?' ('+libList().length+')':''}</button></div>`:''}
+  ${upH||`<div class="empty">${coach?'No practices posted yet. Tap + Team practice to write tonight\'s set.':'No practice posted yet. Your coach will add the set here.'}</div>`}
   ${past.length?`<details class="arch"><summary class="small">Past practices (${past.length})</summary>${past.slice(0,30).map(card).join('')}</details>`:''}`;
-  if(coach)$('#pnew').onclick=()=>pracForm(null);
+  if(coach){$('#pnew').onclick=()=>pracForm(null);$('#pweek').onclick=weekForm;$('#plib').onclick=libManage}
   app.querySelectorAll('[data-prac]').forEach(b=>b.onclick=()=>{UI.prac=b.dataset.prac;UI.pg=null;push();render();try{window.scrollTo(0,0)}catch{}});
 }
 
@@ -680,23 +681,29 @@ function pracDay(app,p){
       ${groups.map(x=>`<div class="smr pgl2"><span class="pgn">${esc(x)}</span><span>${(gb[x][i]?.sets||[]).map(setLine).join('<br>')}</span></div>`).join('')}</div>`).join('')
       +`<div class="smc"><div class="smh"><b>Total</b></div>${groups.map(x=>`<div class="smr pgl2"><span class="pgn">${esc(x)}</span><span>${pYards(p,x).toLocaleString()} yards</span></div>`).join('')}</div>`;
   }else{
-    const sws=swIn(g);
+    const sws=swIn(g);const logOn=!!UI.plog&&sws.length>0;
     body=blocks.map((b,i)=>{const sets=gb[g][i]?.sets||[];if(!sets.length)return '';
       return `<div class="smc"><div class="smh"><b>${esc(b.t||'Set')}</b><span class="small">${minTxt(blkSecs({sets}))}</span></div>${b.note?`<p class="pnote">${esc(b.note)}</p>`:''}
-      ${sets.map(s=>{const tl=sws.map(([id,sw])=>{const x=repTarget(sw,s);return x?`<div class="smr ptg"><span>${esc(S.prof['sw-'+id]?.nick||sw.first||sw.name)}</span><span class="t">${tgt(x.t)}</span>${restTag(x)}${x.src==='anchor'?'<span class="small">test</span>':''}</div>`:''}).join('');
+      ${sets.map((s,j)=>{const k=i+'.'+j;const tl=sws.map(([id,sw])=>{const x=repTarget(sw,s);const v=plogGet(p.id,id,k);
+          if(!x&&!logOn&&v==null)return '';
+          return `<div class="smr ptg"><span>${esc(S.prof['sw-'+id]?.nick||sw.first||sw.name)}</span>${logOn?`<input class="plin" data-plog="${esc(id)}|${k}" value="${v!=null?esc(tgt(v)):''}" inputmode="decimal" placeholder="${x?esc(tgt(x.t)):'time'}" aria-label="${esc(sw.first||sw.name)} average per rep">`:logTag(v,x)}<span class="t">${x?tgt(x.t):'–'}</span>${x?restTag(x):''}${x?.src==='anchor'?'<span class="small">test</span>':''}</div>`}).join('');
         return `<p class="pset">${setLine(s)}</p>${coach?'':`<p class="pnote">${esc(effOf(s.ef)[3])}</p>`}${tl?`<div class="ptgs">${tl}</div>`:''}`}).join('')}</div>`}).join('')||'<div class="empty">Nothing for this group in this practice.</div>';
     body+=`<div class="smc"><div class="smr"><span>Total</span><span class="smv on">${pYards(p,g).toLocaleString()} yards</span></div></div>`;
+    if(logOn)body=`<p class="small">Type each swimmer's average time per rep (like 1:12.5 or 38.2). It saves as you go; green means on target.</p>`+body;
     if(sws.length)body+=`<p class="small">Targets come from each swimmer's best time in that stroke, scaled to the rep and adjusted for effort (a push start adds ${PUSH} s).</p>`;
   }
   const kids=coach?[]:mineIds.filter(id=>S.swimmers[id]);
   app.innerHTML=`${navbar(esc(p.title||(p.site||'')+' practice'),`${esc(pDay(p.date))}${p.start?' · '+esc(clock(hm(p.start)))+(p.end?'–'+esc(clock(hm(p.end))):''):''} · ${esc(p.site||'')}`)}
-  <div class="row pbar">${coach?'<button class="btn-s" id="pedit">Edit</button><button class="btn-s" id="pcopy">Copy</button>':''}<button class="btn-s" id="pprint">Print</button>
+  <div class="row pbar">${coach?'<button class="btn-s" id="pedit">Edit</button><button class="btn-s" id="pcopy">Copy</button>':''}<button class="btn-s" id="pprint">Print</button>${g!=='all'&&swIn(g).length?`<button class="btn-s" id="plogb" aria-pressed="${!!UI.plog}">${UI.plog?'Done logging':'Log times'}</button>`:''}
   ${kids.map(id=>`<button class="btn-p" data-mine="${esc(id)}">Adjust for ${esc(swName(id))}</button>`).join('')}</div>
   ${chips}${body}
   <div class="smc"><div class="smh"><b>What to bring</b></div><p class="pnote">${esc(p.bring||PBRING)}</p></div>`;
   $('#nback').onclick=navBack;
   app.querySelectorAll('[data-pg]').forEach(b=>b.onclick=()=>{UI.pg=b.dataset.pg;render()});
   $('#pprint').onclick=()=>printPrac(p);
+  if($('#plogb'))$('#plogb').onclick=()=>{UI.plog=!UI.plog;render()};
+  app.querySelectorAll('[data-plog]').forEach(inp=>inp.onchange=()=>{const [sid,k]=inp.dataset.plog.split('|');const raw=inp.value.trim();const v=raw?sec(raw):null;
+    if(raw&&(v==null||v<=0))return toast('Type a time like 1:12.5 or 38.2');if(v!=null)inp.value=tgt(v);plogSet(p,sid,k,v)});
   app.querySelectorAll('[data-mine]').forEach(b=>b.onclick=()=>{const sid=b.dataset.mine;wkForm({title:(p.title||'Team practice')+' · '+swName(sid),blocks:pForSwimmer(p,sid),sids:[sid]})});
   if(coach){$('#pedit').onclick=()=>pracForm(p);$('#pcopy').onclick=()=>pracForm(p,true)}
 }
@@ -706,7 +713,7 @@ const PSET={n:4,d:50,st:'FR',ef:'A',so:60,rp:0,note:''};
 function pracForm(p,copy){
   if(!coach)return;
   const t=todayStr();const D=p?JSON.parse(JSON.stringify(pNorm(p))):{v:2,date:t,site:'VNSO',start:'19:00',end:'20:30',title:'',bring:'',groups:PGROUPS.slice(),base:'Silver 2',gv:{},
-    blocks:[{t:'Warm-up',note:'',sets:[{n:1,d:400,st:'CH',ef:'E',so:420,rp:0,note:''}]},{t:'Pre-set',note:'',sets:[{...PSET,ef:'E',d:50,st:'KK',n:6}]},{t:'Main set',note:'',sets:[{...PSET,n:8,d:100,so:90}]},{t:'Cool-down',note:'',sets:[{n:1,d:200,st:'CH',ef:'E',so:240,rp:0,note:''}]}]};
+    blocks:defBlocks()};
   if(copy){delete D.id;D.date=t}
   D.gv=D.gv||{};
   const id=copy||!p?null:p.id;let ed=D.base;
@@ -723,11 +730,12 @@ function pracForm(p,copy){
     <label>Start<input name="start" type="time" value="${esc(D.start||'')}"></label><label>End<input name="end" type="time" value="${esc(D.end||'')}"></label>
     <label class="full">Title (optional)<input name="title" value="${esc(D.title||'')}" placeholder="e.g. Threshold Tuesday"></label>
     <div class="full pgchk">${PGROUPS.map(g=>`<label class="gochk"><input type="checkbox" data-grp="${esc(g)}" ${D.groups.includes(g)?'checked':''}> ${esc(g)}</label>`).join('')}</div>
+    ${!id&&libList('practice').length?`<label class="full">Start from<select id="ptpl"><option value="">This workout</option>${libList('practice').map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select></label>`:''}
     <label class="full">Written for<select name="base">${D.groups.map(g=>`<option${D.base===g?' selected':''}>${esc(g)}</option>`).join('')}</select></label></div>
     <div class="chips pedg">${D.groups.map(g=>`<button type="button" class="chip" data-ed="${esc(g)}" aria-pressed="${ed===g}">${esc(g)}${g===D.base?' ✎':D.gv[g]?.manual?' · edited':''}</button>`).join('')}</div>
     <p class="small">${ed===D.base?`Writing the ${esc(D.base)} workout. Other groups are made from this one.`:`${esc(ed)}'s version, adjusted from ${esc(D.base)}. Change anything below; it stays as you set it.`}</p>
     ${D.blocks.map((b,i)=>{const sets=curSets(i);return `<fieldset class="pblk" data-b="${i}"><div class="pbh">${ed===D.base?`<input data-f="t" value="${esc(b.t)}" aria-label="Block name" placeholder="Block name">`:`<b style="flex:1">${esc(b.t)}</b>`}<span class="small">${minTxt(blkSecs({sets}))} · ${blkYards({sets}).toLocaleString()} yd</span>
-      ${ed===D.base?`<button type="button" class="lnk" data-up="${i}" aria-label="Move block up"${i?'':' disabled'}>↑</button><button type="button" class="lnk" data-rm="${i}" aria-label="Remove block">✕</button>`:''}</div>
+      ${ed===D.base?`<button type="button" class="lnk" data-lib="${i}" aria-label="Save block to library" title="Save to library">☆</button><button type="button" class="lnk" data-up="${i}" aria-label="Move block up"${i?'':' disabled'}>↑</button><button type="button" class="lnk" data-rm="${i}" aria-label="Remove block">✕</button>`:''}</div>
       ${ed===D.base?`<input data-f="note" value="${esc(b.note||'')}" placeholder="Note for everyone (optional)" aria-label="Block note">`:''}
       ${sets.map((s,j)=>`<div class="pgrow" data-s="${j}"><input data-r="n" type="number" min="1" max="60" value="${esc(s.n||1)}" aria-label="Reps"><span>×</span>
         <select data-r="d" aria-label="Distance">${PDIST.map(x=>`<option${+s.d===x?' selected':''}>${x}</option>`).join('')}</select>
@@ -737,10 +745,11 @@ function pracForm(p,copy){
         <button type="button" class="lnk" data-rs="${i}:${j}" aria-label="Remove set">✕</button>
         <input data-r="note" class="pgnote" value="${esc(s.note||'')}" placeholder="Set note (optional)" aria-label="Set note"></div>`).join('')}
       <button type="button" class="lnk" data-as="${i}">+ Add set</button></fieldset>`}).join('')}
-    ${ed===D.base?'<div class="row" style="margin:8px 0"><button type="button" id="padd">+ Add block</button></div>':''}
+    ${ed===D.base?`<div class="row" style="margin:8px 0"><button type="button" id="padd">+ Add block</button>${libList('block').length?`<select id="plibsel" aria-label="Add a block from the library"><option value="">+ From library…</option>${libList('block').map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join('')}</select>`:''}</div>`:''}
     ${others.length?`<div class="row" style="margin:8px 0"><button type="button" class="btn-p" id="pmk">Make for ${others.length===1?esc(others[0]):'all groups'}</button></div>
     <p class="small">Each group gets the same blocks, with send-offs and reps changed to its speed so every group finishes each block at about the same time. Faster groups get more reps; long single swims change distance instead.</p>`:''}
     <label class="small" style="display:grid;gap:4px">What to bring<input name="bring" value="${esc(D.bring||'')}" placeholder="${esc(PBRING)}"></label>
+    <div class="row" style="margin:8px 0"><button type="button" id="pstpl">☆ Save as template</button></div>
     ${id?'<div class="row"><button type="button" class="arow warn" id="pdel" style="border:0">Delete practice</button></div>':''}</form>`);
     const f=$('#pf2');
     const read=()=>{const fd=new FormData(f);['date','site','start','end','title','bring'].forEach(k=>D[k]=String(fd.get(k)||'').trim());
@@ -755,11 +764,15 @@ function pracForm(p,copy){
     $('#cx').onclick=closeDlg;
     f.addEventListener('change',ev=>{
       if(busy)return;
+      if(ev.target.id==='ptpl'){const t=S.lib?.[ev.target.value];if(!t)return;read();D.blocks=reBase(t.blocks,t.base,D.base);if(!D.title)D.title=t.name||'';D.gv={};ed=D.base;const y=$('#dlg').scrollTop;draw();$('#dlg').scrollTop=y;return}
+      if(ev.target.id==='plibsel'){const t=S.lib?.[ev.target.value];if(!t)return;read();const nb=reBase(t.blocks,t.base,D.base);D.blocks.push(...nb);Object.entries(D.gv).forEach(([g,v])=>{if(v.manual)v.blocks?.push(...adaptBlocks(nb,grpPace(g)/grpPace(D.base)))});draw();setTimeout(()=>{const d=$('#dlg');d.scrollTop=d.scrollHeight},30);return}
       if(ev.target.matches('[data-grp]')){read();const g=ev.target.dataset.grp;D.groups=ev.target.checked?PGROUPS.filter(x=>x===g||D.groups.includes(x)):D.groups.filter(x=>x!==g);
         if(!D.groups.includes(D.base))D.base=D.groups[0]||'Silver 2';if(!D.groups.includes(ed))ed=D.base;const y=$('#dlg').scrollTop;draw();$('#dlg').scrollTop=y;return}
       if(ev.target.name==='base'){read();const nb=ev.target.value;if(nb!==D.base){if(ed===D.base){D.base=nb;ed=nb;delete D.gv[nb]}else{D.base=nb}}D.gv={};const y=$('#dlg').scrollTop;draw();$('#dlg').scrollTop=y;return}
       if(ev.target.closest('.pblk'))redraw()});
     f.querySelectorAll('[data-ed]').forEach(b=>b.onclick=keep(()=>{ed=b.dataset.ed}));
+    f.querySelectorAll('[data-lib]').forEach(b=>b.onclick=()=>{read();const bl=D.blocks[+b.dataset.lib];const nm=prompt('Name for this block in the library',bl.t||'Set');if(nm)libSave('block',nm.trim(),D.base,[bl])});
+    $('#pstpl').onclick=()=>{read();const nm=prompt('Name for this practice template',D.title||'Practice');if(nm)libSave('practice',nm.trim(),D.base,D.blocks)};
     f.querySelectorAll('[data-rm]').forEach(b=>b.onclick=keep(()=>{if(D.blocks.length<2)return toast('Keep at least one block');const i=+b.dataset.rm;D.blocks.splice(i,1);Object.values(D.gv).forEach(v=>v.blocks?.splice(i,1))}));
     f.querySelectorAll('[data-up]').forEach(b=>b.onclick=keep(()=>{const i=+b.dataset.up;if(i<1)return;const sw=a=>{[a[i-1],a[i]]=[a[i],a[i-1]]};sw(D.blocks);Object.values(D.gv).forEach(v=>v.blocks&&sw(v.blocks))}));
     f.querySelectorAll('[data-as]').forEach(b=>b.onclick=keep(()=>{const i=+b.dataset.as;const sets=curSets(i);sets.push({...(sets[sets.length-1]||PSET)});if(ed===D.base)Object.values(D.gv).forEach(v=>{if(!v.manual)return;v.blocks[i].sets.push(adaptSet({...sets[sets.length-1]},grpPace(Object.keys(D.gv).find(k=>D.gv[k]===v))/grpPace(D.base)))});else D.gv[ed].manual=true}));
@@ -776,6 +789,70 @@ function pracForm(p,copy){
   };
   draw();
 }
+
+const dmd=s=>{const d=pd(s);return MON[d.getMonth()]+' '+d.getDate()};
+/* ---------- set library, week planner, practice log ---------- */
+const defBlocks=()=>[{t:'Warm-up',note:'',sets:[{n:1,d:400,st:'CH',ef:'E',so:420,rp:0,note:''}]},{t:'Pre-set',note:'',sets:[{...PSET,ef:'E',d:50,st:'KK',n:6}]},{t:'Main set',note:'',sets:[{...PSET,n:8,d:100,so:90}]},{t:'Cool-down',note:'',sets:[{n:1,d:200,st:'CH',ef:'E',so:240,rp:0,note:''}]}];
+const libList=k=>Object.entries(S.lib||{}).map(([id,x])=>({id,...x})).filter(x=>!k||x.kind===k).sort((a,b)=>String(a.name).localeCompare(String(b.name)));
+/* blocks written for one group, re-paced for another; names and notes kept */
+const reBase=(blocks,from,to)=>{const f=grpPace(to)/grpPace(from||to);return (blocks||[]).map(b=>({t:b.t||'',note:b.note||'',sets:(b.sets||[]).map(s=>adaptSet({...s},f))}))};
+async function libSave(kind,name,base,blocks){if(!name)return;const id='l-'+Date.now().toString(36);
+  try{await db.doc('library/'+id).set({kind,name,base,blocks:JSON.parse(JSON.stringify(blocks)),ts:Date.now(),by:me||''});toast('Saved to library: '+name)}catch(e){toast('Could not save: '+(e.code||e.message))}}
+const ymd=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const weekOf=s=>{const d=pd(s);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return ymd(d)};
+const outGv=(blocks,base,groups)=>{const gv={};const f0=grpPace(base);groups.filter(g=>g!==base).forEach(g=>gv[g]={manual:false,blocks:adaptBlocks(blocks,grpPace(g)/f0)});return gv};
+/* usual times per site, by weekday (1 = Monday) */
+const PWEEK={VNSO:{2:['19:00','20:30'],3:['19:00','20:30'],4:['19:00','20:30'],5:['19:00','20:30'],6:['09:00','12:00']},
+  Glendale:{1:['17:00','19:00'],2:['17:00','19:00'],3:['18:00','20:00'],4:['17:00','19:00'],5:['17:00','19:00']}};
+const DOWS=['Mon','Tue','Wed','Thu','Fri','Sat'];
+function weekForm(){
+  if(!coach)return;
+  const W={mon:weekOf(addDays(todayStr(),(8-pd(todayStr()).getDay())%7||7)),site:'VNSO',rows:{}};
+  const recent=pracList().sort((a,b)=>a.date<b.date?1:-1).slice(0,12);
+  const tpls=libList('practice');
+  const setRows=()=>{W.rows={};DOWS.forEach((_,i)=>{const dw=i+1;const t=PWEEK[W.site]?.[dw];const date=addDays(W.mon,i);
+    const taken=pracList().some(p=>p.date===date&&p.site===W.site);W.rows[dw]={on:!!t&&!taken,start:t?.[0]||'19:00',end:t?.[1]||'20:30',src:'',taken,date}})};
+  setRows();
+  const srcOpts=r=>`<option value="">Standard practice</option>${tpls.length?`<optgroup label="Library">${tpls.map(x=>`<option value="t:${esc(x.id)}"${r.src==='t:'+x.id?' selected':''}>${esc(x.name)}</option>`).join('')}</optgroup>`:''}
+    ${recent.length?`<optgroup label="Copy a practice">${recent.map(p=>`<option value="p:${esc(p.id)}"${r.src==='p:'+p.id?' selected':''}>${esc(dmd(p.date))} ${esc(p.title||p.site)}</option>`).join('')}</optgroup>`:''}`;
+  const draw=()=>{openDlg(`<form id="wf"><div class="dlgbar"><button type="button" class="lnk" id="cx">‹ Back</button><b>Plan a week</b><button class="btn-p">Create</button></div>
+    <div class="form"><label>Week of (Monday)<input name="mon" type="date" required value="${esc(W.mon)}"></label><label>Site<select name="site">${PSITES.map(s=>`<option${W.site===s?' selected':''}>${s}</option>`).join('')}</select></label></div>
+    <p class="small">Tick the days to practice. Each day starts from the workout you pick and is made for all six groups; open any day afterwards to change it.</p>
+    ${DOWS.map((n,i)=>{const r=W.rows[i+1];return `<fieldset class="pblk wkrow" data-dw="${i+1}"><div class="pbh"><label class="gochk" style="flex:1"><input type="checkbox" data-on ${r.on?'checked':''}> <b>${n}</b> <span class="small">${esc(dmd(r.date))}${r.taken?' · already has a practice':''}</span></label></div>
+      <div class="pgrow"><input type="time" data-st value="${esc(r.start)}" aria-label="${n} start"><span>–</span><input type="time" data-en value="${esc(r.end)}" aria-label="${n} end">
+      <select data-src aria-label="${n} workout" style="flex:1 1 100%">${srcOpts(r)}</select></div></fieldset>`}).join('')}</form>`);
+    const f=$('#wf');$('#cx').onclick=closeDlg;
+    const read=()=>f.querySelectorAll('[data-dw]').forEach(fs=>{const r=W.rows[fs.dataset.dw];r.on=fs.querySelector('[data-on]').checked;r.start=fs.querySelector('[data-st]').value;r.end=fs.querySelector('[data-en]').value;r.src=fs.querySelector('[data-src]').value});
+    f.addEventListener('change',ev=>{if(ev.target.name==='mon'||ev.target.name==='site'){W.mon=weekOf(f.mon.value||W.mon);W.site=f.site.value;setRows();draw()}else read()});
+    f.onsubmit=async ev=>{ev.preventDefault();read();const days=Object.values(W.rows).filter(r=>r.on);if(!days.length)return toast('Tick at least one day');
+      if(days.some(r=>r.taken)&&!confirm('Some ticked days already have a practice at this site. Add another anyway?'))return;
+      let n=0;
+      for(const r of days){let base='Silver 2',blocks=defBlocks(),title='';
+        if(r.src.startsWith('t:')){const t=S.lib?.[r.src.slice(2)];if(t){blocks=JSON.parse(JSON.stringify(t.blocks));base=t.base||base;title=t.name||''}}
+        else if(r.src.startsWith('p:')){const p=pNorm(S.prac?.[r.src.slice(2)]);if(p){blocks=JSON.parse(JSON.stringify(p.blocks));base=p.base;title=p.title||''}}
+        const groups=PGROUPS.slice();
+        const out={v:2,date:r.date,site:W.site,start:r.start,end:r.end,title,bring:'',groups,base,blocks,gv:outGv(blocks,base,groups),ts:Date.now(),by:me||''};
+        try{await db.doc(`practices/p-${r.date}-${W.site.toLowerCase()}-${Date.now().toString(36).slice(-4)}${n}`).set(out);n++}catch(e){toast('Could not save '+r.date+': '+(e.code||e.message));break}}
+      if(n){closeDlg();setTimeout(()=>{UI.tab='prac';UI.ptab2='team';UI.prac=null;render()},420);toast(`Planned ${n} practice${n>1?'s':''}`)}};
+  };
+  draw();
+}
+function libManage(){
+  const draw=()=>{const L=libList();openDlg(`<div class="dlgbar"><button type="button" class="lnk" id="cx">‹ Back</button><b>Set library</b><span></span></div>
+    <p class="small">Save a block with ☆ in the practice editor, or a whole practice with "Save as template". Add them back from the editor or when planning a week; they re-pace to the group you're writing for.</p>
+    ${L.map(x=>`<div class="smr"><span><b>${esc(x.name)}</b><br><span class="small">${x.kind==='practice'?'Practice':'Block'} · written for ${esc(x.base||'')} · ${(x.blocks||[]).reduce((a,b)=>a+blkYards(b),0).toLocaleString()} yd</span></span><button class="lnk" data-ldel="${esc(x.id)}" aria-label="Delete ${esc(x.name)}">✕</button></div>`).join('')||'<div class="empty">Nothing saved yet.</div>'}`);
+    $('#cx').onclick=closeDlg;
+    document.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=async()=>{const x=S.lib?.[b.dataset.ldel];if(!x||!confirm(`Delete "${x.name}" from the library?`))return;try{await db.doc('library/'+b.dataset.ldel).delete();delete S.lib[b.dataset.ldel];draw()}catch(e){toast('Could not delete: '+(e.code||e.message))}})};
+  draw();
+}
+/* practice log: one doc per practice and swimmer; res['block.set'] = average seconds per rep */
+const plogId=(pid,sid)=>`${pid}~${sid}`;
+const plogGet=(pid,sid,k)=>S.plog?.[plogId(pid,sid)]?.res?.[k];
+async function plogSet(p,sid,k,v){const id=plogId(p.id,sid);const cur=S.plog?.[id]||{pid:p.id,sid,date:p.date,res:{}};const res={...(cur.res||{})};
+  if(v==null)delete res[k];else res[k]=v;
+  try{await db.doc('plog/'+id).set({pid:p.id,sid,date:p.date,res,ts:Date.now(),by:me||''})}catch(e){toast('Could not save time: '+(e.code||e.message))}}
+const logTag=(v,x)=>{if(v==null)return '';const ok=x?v<=x.t+0.3:null;return `<span class="${ok==null?'small':ok?'plhit':'plmiss'}">${tgt(v)}${ok==null?'':ok?' ✓':''}</span>`};
 
 /* ---------- deck sheet: prints the whole practice, every group, plus target times ---------- */
 function printPrac(p){
@@ -1967,7 +2044,7 @@ let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame((
   const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{clearTimeout(timer);RAW[col]=s.docs.map(x=>[x.id,x.data()]);fn(s);later();if(col==='meets'||col==='entries'||col==='swimmers')archivePast()},e=>{clearTimeout(timer);toast('Data error: '+e.code)});
   const toMap=s=>Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));
   sub('meets',s=>S.meets=toMap(s));sub('swimmers',s=>S.swimmers=toMap(s));sub('entries',s=>S.entries=toMap(s));
-  sub('timing',s=>S.timing=toMap(s));sub('cutsets',s=>S.cuts=toMap(s));sub('messages',s=>S.msgs=s.docs.map(x=>({...x.data(),id:x.id})));sub('chats',s=>S.chats=toMap(s));sub('records',s=>S.records=toMap(s));sub('results',s=>S.results=toMap(s));sub('calendar',s=>S.cal=toMap(s));sub('practices',s=>S.prac=toMap(s));sub('workouts',s=>S.wk=toMap(s));sub('profiles',s=>S.prof=toMap(s));sub('news',s=>S.news=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>b.ts-a.ts));sub('dms',s=>{S.msgs2=s.docs.map(x=>x.data());if(DMID&&$('#dlg').open)renderDM()});
+  sub('timing',s=>S.timing=toMap(s));sub('cutsets',s=>S.cuts=toMap(s));sub('messages',s=>S.msgs=s.docs.map(x=>({...x.data(),id:x.id})));sub('chats',s=>S.chats=toMap(s));sub('records',s=>S.records=toMap(s));sub('results',s=>S.results=toMap(s));sub('calendar',s=>S.cal=toMap(s));sub('practices',s=>S.prac=toMap(s));sub('library',s=>S.lib=toMap(s));sub('plog',s=>{S.plog=toMap(s);setTimeout(()=>{if(UI.tab==='prac'&&UI.prac&&!document.activeElement?.matches?.('[data-plog]'))render()},60)});sub('workouts',s=>S.wk=toMap(s));sub('profiles',s=>S.prof=toMap(s));sub('news',s=>S.news=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>b.ts-a.ts));sub('dms',s=>{S.msgs2=s.docs.map(x=>x.data());if(DMID&&$('#dlg').open)renderDM()});
   $('#dlg').addEventListener('close',()=>{DMID=null;if(dlgState){popped=false;try{history.back()}catch{dlgState=false}}});
   render();
 })();
