@@ -93,7 +93,7 @@ nav.tabs button[disabled]{opacity:.45;cursor:default}
 .pbar{gap:6px;flex-wrap:wrap;margin:8px 0}
 .pset{margin:8px 0 4px;font-size:15px}.pnote{margin:4px 0;font-size:13px;color:var(--mute)}
 .ptg{gap:10px}.ptg .t{font:700 19px 'Barlow Condensed',sans-serif;color:var(--water);margin-left:auto}.ptgs{border-top:1px solid var(--line);margin-top:6px}
-.pmiss{color:#d9534f;font-size:12px}.plhit{color:#1e8a4c;font-weight:700}.plmiss{color:#c88a00;font-weight:700}.plin{width:68px;text-align:center}.wkh{margin:14px 2px 4px;font-weight:700;font-size:13px;color:var(--muted,#667)}.ptight{color:#c88a00;font-size:12px}.soon{color:var(--water)}
+.pmiss{color:#d9534f;font-size:12px}.bigpick{display:grid;gap:2px;width:100%;text-align:left;border:0;border-radius:14px;background:var(--water);color:#fff;padding:14px 16px;margin:10px 0}.bigpick b{font-size:20px}.bigpick span{font-size:14px;opacity:.9}.aq{border-top:1px solid var(--line);padding:10px 0 4px}.aq>b{display:block;font-size:16px}.achips{margin:8px 0}.achips .chip .small{opacity:.8}.aq select{width:100%}.plhit{color:#1e8a4c;font-weight:700}.plmiss{color:#c88a00;font-weight:700}.plin{width:68px;text-align:center}.wkh{margin:14px 2px 4px;font-weight:700;font-size:13px;color:var(--muted,#667)}.ptight{color:#c88a00;font-size:12px}.soon{color:var(--water)}
 .pblk{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:10px 0;display:grid;gap:6px;min-width:0}
 .pbh{display:flex;gap:6px;align-items:center}.pbh input[data-f=t]{flex:1;min-width:0}.pbh input[data-f=min]{width:64px}
 .pgrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pgrow select,.pgrow input,.pblk input,.pblk select{font-size:16px;padding:6px}
@@ -903,13 +903,15 @@ function renderWorkouts(app,head){
   const card=x=>{const last=(x.done||[]).slice(-1)[0];return `<button class="mcard" data-wk="${esc(x.id)}"><span class="mdate">${ico('swim')} ${(x.sids||[]).map(swName).map(esc).join(', ')||'No swimmer picked'}${x.date?' · '+esc(pDay(x.date)):''}</span><b>${esc(x.title||'Workout')}</b><span class="small">${wkRows(x).length} sets · ${wkYards(x).toLocaleString()} yards${(x.done||[]).length?` · done ${x.done.length}× · last ${esc(dshort(last))}`:''}${x.uid!==me?' · '+esc(coach?(x.by||'family'):'from your coach'):''}</span></button>`};
   const kids=coach?[]:mySids();
   app.innerHTML=`${head}
-  <div class="row pbar"><button class="btn-s" id="wnew">+ New workout</button></div>
+  ${coach||kids.length?`<button class="bigpick" id="wask"><b>Build a set${!coach&&kids.length===1?' for '+esc(swName(kids[0])):''}</b><span>Five quick questions on one page, then a set made from ${coach?'the swimmer':'your swimmer'}'s own times</span></button>`:''}
+  <div class="row pbar"><button class="btn-s" id="wnew">+ Write my own</button></div>
   ${mine.map(card).join('')}
   <div class="smc"><div class="smh"><b>${mine.length?'Start from a ready-made workout':'Pick a ready-made workout to start'}</b></div>
   ${WTPL.map(t=>`<button class="smr wtpl" data-tpl="${t.k}"><span><b>${esc(t.t)}</b><br><span class="small">${esc(t.sub)}</span></span><span class="chev">›</span></button>`).join('')}</div>
   ${!coach&&!kids.length?'<p class="note">Your login is not linked to a swimmer yet. Ask Coach Francois to check the email on your SportsEngine account.</p>':''}
   <p class="small">Every rep gets a target time from your swimmer's best meet time (or a time you add), adjusted for effort. "Auto" send-offs give each swimmer their own interval: target time plus rest.</p>
   ${fam.length?`<details class="arch"><summary class="small">Family workouts (${fam.length})</summary>${fam.map(card).join('')}</details>`:''}`;
+  if($('#wask'))$('#wask').onclick=()=>askForm();
   $('#wnew').onclick=()=>wkForm({blocks:[{t:'Warm-up',n:1,d:200,st:'FR',ef:'E'},{t:'Main set',n:6,d:100,st:'FR',ef:'A'},{t:'Cool-down',n:1,d:200,st:'CH',ef:'E'}]});
   app.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{const t=WTPL.find(x=>x.k===b.dataset.tpl);wkForm({title:t.t,blocks:JSON.parse(JSON.stringify(t.b))})});
   app.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{UI.wk=b.dataset.wk;push();render();try{window.scrollTo(0,0)}catch{}});
@@ -931,6 +933,7 @@ function wkDay(app,w){
   const body=grp.map(gp=>`<div class="smc"><div class="smh"><b>${esc(gp.t||'Set')}</b></div>${gp.rows.map(one).join('')}</div>`).join('')||'<div class="empty">No sets yet. Tap Edit to add some.</div>';
   const done=w.done||[];
   app.innerHTML=`${navbar(esc(w.title||'Workout'),`${ids.map(swName).map(esc).join(', ')}${w.date?' · '+esc(pDay(w.date)):''}`)}
+  ${w.ask&&(own||coach)?`<div class="row pbar"><button class="btn-s" id="whard">Make it harder</button><button class="btn-s" id="weasy">Make it easier</button><button class="btn-s" id="wagain">Change answers</button></div>`:''}
   <div class="row pbar">${own||coach?'<button class="btn-s" id="wedit">Edit</button>':''}<button class="btn-s" id="wcopy">Copy</button><button class="btn-s" id="wprint">Print</button>${own?`<button class="btn-p" id="wdone">Mark done today</button>`:''}</div>
   ${chips}${body}
   <div class="smc"><div class="smr"><span>Total</span><span class="smv on">${wkYards(w).toLocaleString()} yards${sw?` · about ${wkMinutes(sw,w)} min`:''}</span></div>${done.length?`<div class="smr"><span class="small">Done ${done.length}×: ${done.slice(-5).map(d=>esc(dshort(d))).join(', ')}</span></div>`:''}</div>
@@ -942,10 +945,120 @@ function wkDay(app,w){
   if($('#wedit'))$('#wedit').onclick=()=>wkForm(w);
   $('#wcopy').onclick=()=>{const c=JSON.parse(JSON.stringify(w));delete c.id;delete c.done;delete c.uid;c.title=(c.title||'Workout')+' (copy)';if(!coach)c.sids=(c.sids||[]).filter(id=>mySids().includes(id));wkForm(c)};
   $('#wprint').onclick=()=>printWk(w,ids);
-  if($('#wdone'))$('#wdone').onclick=async()=>{const t=todayStr();if(done.includes(t))return toast('Already marked done today');try{await db.doc('workouts/'+w.id).update({done:[...done,t]});toast('Nice work! Marked done.')}catch(e){toast('Could not save: '+(e.code||e.message))}};
+  if($('#whard'))$('#whard').onclick=()=>{if((w.step||0)>=6)return toast('That is as far as it goes');askSave({...w.ask,sid:w.sids[0]},(w.step||0)+1,w.id)};
+  if($('#weasy'))$('#weasy').onclick=()=>{if((w.step||0)<=-2)return toast('That is as easy as it goes');askSave({...w.ask,sid:w.sids[0]},(w.step||0)-1,w.id)};
+  if($('#wagain'))$('#wagain').onclick=()=>askForm({...w.ask,sid:w.sids[0],last:''});
+  if($('#wdone'))$('#wdone').onclick=()=>{const t=todayStr();if(done.includes(t))return toast('Already marked done today');
+    openDlg(`<div class="dlgbar"><button type="button" class="lnk" id="cx">‹ Back</button><b>Nice work!</b><span></span></div><p>How did it go?</p>
+    <div class="hwb">${ALAST.filter(x=>x[0]!=='first').map(x=>`<button class="btn-p" data-fb="${x[0]}">${esc(x[1])}</button>`).join('')}</div><p class="small">The next set ${w.ask?'built for this swimmer':'you build'} uses this to set the rest and reps.</p>`);
+    $('#cx').onclick=closeDlg;
+    document.querySelectorAll('[data-fb]').forEach(b=>b.onclick=async()=>{try{await db.doc('workouts/'+w.id).update({done:[...done,t],fb:{...(w.fb||{}),[t]:b.dataset.fb}});closeDlg();toast('Marked done')}catch(e){toast('Could not save: '+(e.code||e.message))}})};
   const f=$('#wpt');if(f)f.onsubmit=async ev=>{ev.preventDefault();const fd=new FormData(f);const t=String(fd.get('t')||'').trim();const s=sec(t);if(!s||!isFinite(s))return toast('Type a time like 42.5 or 1:05.3');
     const code=fd.get('d')+' '+fd.get('st');const cur=S.prof['sw-'+pick]||{};try{await db.doc('profiles/sw-'+pick).set({...cur,pt:{...(cur.pt||{}),[code]:fmt(s)}});toast('Time added')}catch(e){toast('Could not save: '+(e.code||e.message))}};
   app.querySelectorAll('[data-rmpt]').forEach(b=>b.onclick=async()=>{const cur=S.prof['sw-'+pick]||{};const pt={...(cur.pt||{})};delete pt[b.dataset.rmpt];try{await db.doc('profiles/sw-'+pick).set({...cur,pt})}catch(e){toast('Could not save: '+(e.code||e.message))}});
+}
+
+/* ---------- build a set: five questions on one page, a set made from the swimmer's own times ----------
+   Targets come from the same place as everywhere else: test (anchor) times first, then best meet times plus a push start. */
+const AEVS=['50 FR','100 FR','200 FR','500 FR','1000 FR','1650 FR','50 BK','100 BK','200 BK','50 BR','100 BR','200 BR','50 FL','100 FL','200 FL','100 IM','200 IM','400 IM'];
+const evTxt=e=>{const [d,s]=String(e).split(' ');return `${d} ${strokeName(s)}`};
+const AGAP=[['speed','The start and first 25'],['pace','The middle'],['endurance','The last part'],['walls','The turns'],['technique','My stroke falls apart']];
+const AGAP_IM=[['FL','Fly'],['BK','Back'],['BR','Breast'],['FR','Free'],['walls','The turns between strokes']];
+const AFEEL=[['fresh','Fresh','A touch faster'],['ok','Normal','The set as it is'],['tired','Tired','Shorter, more rest'],['arms','Sore shoulder or arm','No pulling or all-out swims'],['legs','Sore knee, hip or leg','No kick sets, no breaststroke']];
+const ALAST=[['easy','Too easy','Less rest today'],['right','About right','One small step up'],['hard','Too hard','More rest today'],['first','First one','Normal level']];
+const ATIME=[['s15','15 min set'],['s25','25 min set'],['s40','40 min set'],['p45','45 min practice'],['p60','60 min practice'],['p75','75 min practice'],['p90','90 min practice']];
+const ADRILL={FR:'Catch-up, six kicks a side',BK:'One arm at a time, rotate from the hips',BR:'Two kicks to one pull, long glide',FL:'3 right arm, 3 left arm, 3 full strokes',IM:'Drill your weakest stroke'};
+/* events this swimmer has times in, most recent first */
+function askEvents(sw){return AEVS.filter(e=>bestOf(sw,e)).sort((a,b)=>String(bestOf(sw,b).d||'').localeCompare(String(bestOf(sw,a).d||'')))}
+/* what the times say about where the race gets away: compare the event with its half distance */
+function askGuess(sw,ev){const [ds,st]=ev.split(' ');const d=+ds;
+  if(st==='IM'){const rel=['FL','BK','BR','FR'].map(c=>{const b=repBase(sw,100,c);const f=repBase(sw,100,'FR');return b&&f?{c,v:b.s/f.s/({FL:1.1,BK:1.12,BR:1.24,FR:1}[c])}:null}).filter(Boolean);
+    if(rel.length>=3){const w=rel.sort((a,b)=>b.v-a.v)[0];return {g:w.c,why:`${strokeName(w.c)} is the leg furthest behind your other strokes.`}}return {g:'walls',why:'Add a 100 of each stroke and this will show which leg to work on.'}}
+  const half={100:50,200:100,400:200,500:200,1000:500,1650:500}[d];
+  if(half){const a=bestOf(sw,ev),h=bestOf(sw,half+' '+st);if(a&&h){const pred=h.s*Math.pow(d/half,1.06);const r=(a.s-pred)/a.s;
+    if(r>.015)return {g:'endurance',why:`Your ${evTxt(half+' '+st)} says about ${fmt(pred)} here. You're at ${fmt(a.s)}, so the time is in the back half.`};
+    if(r<-.015)return {g:'speed',why:`You hold on well: ${fmt(a.s)} beats what your ${evTxt(half+' '+st)} predicts. More speed will move this event.`};
+    return {g:'pace',why:`Your ${evTxt(half+' '+st)} and ${evTxt(ev)} match, so holding race pace is the next step.`}}}
+  if(d===50)return {g:'speed',why:'A 50 is speed, breakout and finish.'};
+  return {g:d>=400?'endurance':'pace',why:`Add a ${evTxt((half||50)+' '+st)} time and this will show whether it's speed or the back half.`}}
+/* last time this swimmer did a built set: how it went */
+function askLast(sid){const w=wkList().filter(x=>x.ask&&(x.sids||[]).includes(sid)&&(x.done||[]).length).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+  if(!w)return null;const d=w.done[w.done.length-1];return {w,date:d,fb:w.fb?.[d]||null,step:w.step||0}}
+
+/* the set itself */
+function askBuild(sw,a,fix){
+  const [ds,st0]=a.ev.split(' ');const D=+ds;const im=st0==='IM';
+  let s=st0;if(a.feel==='arms'&&s==='FL')s='FR';if(a.feel==='legs'&&s==='BR')s='FR';
+  const prev=askLast(sw.id);const same=prev&&prev.w.ask?.ev===a.ev;
+  const step=fix!=null?fix:Math.max(-2,Math.min(6,(same?prev.step:0)+({easy:same?2:1,right:same?1:0,hard:-1,first:0}[a.last]??0)));
+  const restF=Math.max(.5,(1-.12*step)*({fresh:.9,tired:1.3,arms:1.25,legs:1.2}[a.feel]||1));
+  const volF=(1+.1*step)*({tired:.8,arms:.8,legs:.85}[a.feel]||1);
+  const kick=a.feel==='legs'?{st:'FR',note:'Pull with a buoy, legs quiet'}:{st:'KK',note:''};
+  const hard=ef=>a.feel==='arms'&&(ef==='S'||ef==='R')?'T':ef;
+  const row=(t,d,st,ef,rs,note,rp)=>({t,n:1,d,st,ef:hard(ef),rp:rp||0,so:0,rs:Math.max(5,Math.round(rs*restF/5)*5),note:(a.feel==='arms'&&(ef==='S'||ef==='R')?'Smooth and quick, never all out. ':'')+(note||'')});
+  const gap=a.gap==='auto'?askGuess(sw,a.ev).g:a.gap;const leg=im&&['FL','BK','BR','FR'].includes(gap)?(a.feel==='legs'&&gap==='BR'?'BK':a.feel==='arms'&&gap==='FL'?'BK':gap):null;
+  const ms=im&&D>=100?'IM':s;
+  /* main set by what gets away */
+  let main;
+  if(leg)main=[row('Main set',50,leg,'T',20,`Your ${strokeName(leg).toLowerCase()} at 200 pace`),row('Main set',100,'IM','T',25,'Second 50 faster than the first. Tight through every stroke change')];
+  else if(gap==='speed')main=[row('Main set',25,s,'S',45,'All out with a clean breakout. Full rest so every one is fast')];
+  else if(gap==='pace')main=D>=400?[row('Main set',100,s,'R',15,'Hold 500 pace on every one',500)]:[row('Main set',50,ms==='IM'?'CH':s,'R',30,`Hold ${Math.min(D,200)} race pace. Two in a row within a second of each other`,Math.min(Math.max(D,100),200))];
+  else if(gap==='endurance')main=D>=400?[row('Main set',200,s,'T',20,'Even pace, same stroke count every length')]:[row('Main set',100,ms,'T',15,'Second 50 faster than the first'),row('Main set',25,s,'S',40,'Finish it like the end of your race')];
+  else if(gap==='walls')main=[row('Main set',50,ms==='IM'?'CH':s,'A',15,'Sprint 5 yards into and out of every turn. Same breakout distance off every wall'),row('Main set',25,s,'S',35,'Start mid-pool: fast in, fast turn, hard push, breakout')];
+  else main=[row('Main set',25,'DR','E',20,ADRILL[ms]||ADRILL.FR),row('Main set',50,ms==='IM'?'CH':s,'A',20,'Count strokes. Keep the same count as you go faster')];
+  const open=[row('Pre-set',50,kick.st,'A',15,kick.note||'Fast kick, take a stroke into each wall')];
+  const close=gap==='speed'||a.feel==='arms'?[row('Finish',25,a.feel==='arms'?'KK':s,a.feel==='arms'?'A':'T',20,a.feel==='arms'?'Easy kick to finish':'Hold your best stroke at speed')]:[row('Finish',25,s,'S',35,'Fast off the top, carry it to the wall')];
+  const practice=a.time[0]==='p';const T=+a.time.slice(1)*60;
+  const per=r=>{const L=wkLine(sw,{...r,n:1});if(L.so)return L.so;const fr=repBase(sw,50,'FR');const p50=fr?fr.s:45;const f={KK:1.7,DR:1.45,CH:1.3}[r.st]||1.3;return (r.d/50)*p50*f+(L.rest||10)};
+  const fill=(rows,secs,lo,hi)=>{const one=rows.reduce((x,r)=>x+per(r),0);const n=Math.max(lo,Math.min(hi,Math.round(secs*volF/one)));rows.forEach(r=>{r.n=r.d>=200?Math.max(1,Math.round(n/2)):n})};
+  let out;
+  if(practice){
+    const short=T<=2700||(sw.age&&sw.age<=9);
+    const wu=[row('Warm-up',short?200:400,'CH','E',20,'Long strokes'),row('Warm-up',50,'DR','E',15,ADRILL[ms]||ADRILL.FR)];wu[1].n=4;
+    const cd=[row('Cool-down',200,'CH','E',15,'Easy, finish feeling loose')];
+    const fixed=[...wu,...cd].reduce((x,r)=>x+per(r)*r.n,0)+120;const left=Math.max(600,T-fixed);
+    fill(open,left*.2,3,10);fill(main,left*.6,3,main[0].d>=200?6:24);fill(close,left*.15,2,8);
+    out=[...wu,...open,...main,...close,...cd];
+  }else{
+    if(T>=1500)fill(open,T*.25,2,8);fill(main,T*(T>=1500?.55:.75),2,main[0].d>=200?5:20);fill(close,T*.2,2,6);
+    out=[...(T>=1500?open:[]),...main,...close];
+  }
+  return {title:`${evTxt(a.ev)}: ${leg?strokeName(leg)+' leg':({speed:'speed',pace:'race pace',endurance:'back half',walls:'turns',technique:'stroke'}[gap])} ${practice?'practice':'set'}`,blocks:out,step,gap};
+}
+
+function askForm(pre){
+  const pool=coach?Object.keys(S.swimmers).sort((a,b)=>swName(a).localeCompare(swName(b))):mySids().filter(id=>S.swimmers[id]);
+  if(!pool.length)return toast(coach?'No swimmers on the roster yet':'Your login is not linked to a swimmer yet');
+  const A={sid:pre?.sid&&pool.includes(pre.sid)?pre.sid:pool[0],ev:pre?.ev||'',gap:pre?.gap||'auto',feel:pre?.feel||'ok',last:pre?.last||'',time:pre?.time||'s25'};
+  const sync=()=>{const sw={...S.swimmers[A.sid],id:A.sid};const evs=askEvents(sw);if(!A.ev||!AEVS.includes(A.ev))A.ev=evs[0]||'100 FR';
+    if(!A.last){const l=askLast(A.sid);A.last=l?.fb||(l?'right':'first')}return sw};
+  const ch=(k,list,sub)=>`<div class="chips achips" role="radiogroup">${list.map(x=>`<button type="button" class="chip" data-a="${k}" data-v="${esc(x[0])}" aria-pressed="${A[k]===x[0]}">${esc(x[1])}${sub&&x[2]?`<span class="small"> · ${esc(x[2])}</span>`:''}</button>`).join('')}</div>`;
+  const draw=()=>{const sw=sync();const evs=askEvents(sw);const g=askGuess(sw,A.ev);const im=A.ev.endsWith('IM');const l=askLast(A.sid);
+    const quick=[...new Set([A.ev,...evs.slice(0,5)])];
+    openDlg(`<div class="dlgbar"><button type="button" class="lnk" id="cx">‹ Back</button><b>Build a set</b><button class="btn-p" id="abuild">Build it</button></div>
+    ${pool.length>1?`<div class="aq"><b>Who's swimming?</b>${coach&&pool.length>8?`<select id="asw">${pool.map(id=>`<option value="${esc(id)}"${id===A.sid?' selected':''}>${esc(S.swimmers[id].name||swName(id))}</option>`).join('')}</select>`:ch('sid',pool.map(id=>[id,swName(id)]))}</div>`:`<p class="small">For ${esc(swName(A.sid))}</p>`}
+    <div class="aq"><b>1. Which event?</b>${ch('ev',quick.map(e=>[e,evTxt(e)+(bestOf(sw,e)?' · '+fmt(bestOf(sw,e).s):'')]))}
+      <select id="aev" aria-label="Another event"><option value="">Another event…</option>${AEVS.filter(e=>!quick.includes(e)).map(e=>`<option value="${e}">${evTxt(e)}</option>`).join('')}</select></div>
+    <div class="aq"><b>2. ${im?'Which part of the IM needs the most work?':'Where does the race get away?'}</b>${ch('gap',[['auto','Not sure: go by my times'],...(im?AGAP_IM:AGAP)])}<p class="small">${esc(g.why)}${A.gap==='auto'?'':` Times say: ${esc((im?AGAP_IM:AGAP).find(x=>x[0]===g.g)?.[1]||'')}.`}</p></div>
+    <div class="aq"><b>3. How does your body feel today?</b>${ch('feel',AFEEL,1)}${['arms','legs'].includes(A.feel)?'<p class="small">If anything hurts while swimming, stop and tell your coach.</p>':''}</div>
+    <div class="aq"><b>4. How did your last set go?</b>${ch('last',ALAST,1)}${l?`<p class="small">Last built set: ${esc(l.w.title||'')}, done ${esc(dshort(l.date))}${l.fb?`, you said ${esc(ALAST.find(x=>x[0]===l.fb)[1].toLowerCase())}`:''}.</p>`:''}</div>
+    <div class="aq"><b>5. How much time do you have?</b>${ch('time',ATIME)}<p class="small">A set assumes you're already warm. A practice includes warm-up and cool-down.</p></div>
+    <button class="btn-p" id="abuild2" style="width:100%;min-height:48px;margin:6px 0 12px">Build ${esc(swName(A.sid))}'s ${A.time[0]==='p'?'practice':'set'}</button>`);
+    $('#cx').onclick=closeDlg;
+    document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;A[k]=b.dataset.v;if(k==='sid'){A.ev='';A.last=''}if(k==='ev')A.gap='auto';const y=$('#dlg').scrollTop;draw();$('#dlg').scrollTop=y});
+    const asw=$('#asw');if(asw)asw.onchange=()=>{A.sid=asw.value;A.ev='';A.last='';draw()};
+    $('#aev').onchange=e=>{if(!e.target.value)return;A.ev=e.target.value;A.gap='auto';const y=$('#dlg').scrollTop;draw();$('#dlg').scrollTop=y};
+    $('#abuild').onclick=$('#abuild2').onclick=()=>askSave(A,null)};
+  draw();
+}
+async function askSave(A,fix,wid){
+  const sw={...S.swimmers[A.sid],id:A.sid};const r=askBuild(sw,A,fix);
+  const old=wid&&S.wk?.[wid];
+  const out={uid:old?old.uid:me,by:window.VS_NAME||window.VS_EMAIL||'',title:r.title,date:old?.date||todayStr(),sids:[A.sid],ask:{ev:A.ev,gap:A.gap,feel:A.feel,last:A.last,time:A.time},step:r.step,
+    blocks:r.blocks.map(x=>({t:x.t,n:x.n,d:x.d,st:x.st,ef:x.ef,rp:x.rp||0,so:0,rs:x.rs,note:x.note||''})),done:old?.done||[],fb:old?.fb||{},ts:Date.now()};
+  const id=wid||('w-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  try{await db.doc('workouts/'+id).set(out);if(!wid)closeDlg();setTimeout(()=>{UI.tab='prac';UI.ptab2='wk';UI.wk=id;UI.wsw=null;if(!wid)push();render();try{window.scrollTo(0,0)}catch{}},wid?0:420);if(wid)toast(fix>(old.step||0)?'Harder: less rest, more reps':'Easier: more rest, fewer reps')}
+  catch(e){toast('Could not save: '+(e.code||e.message))}
 }
 
 /* ---------- workout editor ---------- */
@@ -987,7 +1100,7 @@ function wkForm(w){
     if($('#wdel'))$('#wdel').onclick=async()=>{if(!confirm('Delete this workout?'))return;try{await db.doc('workouts/'+id).delete();closeDlg();UI.wk=null;render();toast('Workout deleted')}catch(e){toast('Could not delete: '+(e.code||e.message))}};
     f.onsubmit=async ev=>{ev.preventDefault();read();if(!D.sids.length)return toast('Pick a swimmer');
       const out={uid:id?(S.wk[id].uid||me):me,by:window.VS_NAME||window.VS_EMAIL||'',title:D.title||'Workout',date:D.date,sids:D.sids,
-        blocks:D.blocks.map(r=>({t:r.t,n:r.n,d:r.d,st:r.st,ef:r.ef,rp:r.rp||0,so:r.so||0,note:r.note||''})),done:id?(S.wk[id].done||[]):[],ts:Date.now()};
+        blocks:D.blocks.map(r=>({t:r.t,n:r.n,d:r.d,st:r.st,ef:r.ef,rp:r.rp||0,so:r.so||0,...(r.rs!=null?{rs:r.rs}:{}),note:r.note||''})),done:id?(S.wk[id].done||[]):[],...(id&&S.wk[id].ask?{ask:S.wk[id].ask,step:S.wk[id].step||0,fb:S.wk[id].fb||{}}:{}),ts:Date.now()};
       const wid=id||('w-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
       try{await db.doc('workouts/'+wid).set(out);closeDlg();setTimeout(()=>{UI.tab='prac';UI.ptab2='wk';UI.wk=wid;UI.wsw=null;if(!id)push();render();try{window.scrollTo(0,0)}catch{}},420);toast('Workout saved')}catch(e){toast('Could not save: '+(e.code||e.message))}};
   };
