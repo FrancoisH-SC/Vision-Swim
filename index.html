@@ -93,7 +93,7 @@ nav.tabs button[disabled]{opacity:.45;cursor:default}
 .pbar{gap:6px;flex-wrap:wrap;margin:8px 0}
 .pset{margin:8px 0 4px;font-size:15px}.pnote{margin:4px 0;font-size:13px;color:var(--mute)}
 .ptg{gap:10px}.ptg .t{font:700 19px 'Barlow Condensed',sans-serif;color:var(--water);margin-left:auto}.ptgs{border-top:1px solid var(--line);margin-top:6px}
-.pmiss{color:#d9534f;font-size:12px}.bigpick{display:grid;gap:2px;width:100%;text-align:left;border:0;border-radius:14px;background:var(--water);color:#fff;padding:14px 16px;margin:10px 0}.bigpick b{font-size:20px}.bigpick span{font-size:14px;opacity:.9}.aq{border-top:1px solid var(--line);padding:10px 0 4px}.aq>b{display:block;font-size:16px}.achips{margin:8px 0}.achips .chip .small{opacity:.8}.aq select{width:100%}.plhit{color:#1e8a4c;font-weight:700}.plmiss{color:#c88a00;font-weight:700}.plin{width:68px;text-align:center}.wkh{margin:14px 2px 4px;font-weight:700;font-size:13px;color:var(--muted,#667)}.ptight{color:#c88a00;font-size:12px}.soon{color:var(--water)}
+.pmiss{color:#d9534f;font-size:12px}.lcard{padding:0}.lhead{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;padding:12px 14px;color:inherit}.lhead>span:first-child{display:flex;flex-direction:column;gap:2px}.lhead b{font-size:17px}.lyd{text-align:right;white-space:nowrap}.lcard.open{outline:2px solid var(--water)}.lcard .smc{margin:6px 10px}.lcard .pbar{padding:0 10px 12px}.rounds{margin:4px 0}.pclock{display:grid;justify-items:center;gap:6px}.pclock svg{width:min(86vw,420px);height:auto}.pclock .face{fill:var(--card,#fff);stroke:var(--ink);stroke-width:3}.pclock .tk{stroke:var(--ink);stroke-width:1.5}.pclock .tk.m{stroke-width:4}.pclock text{fill:var(--ink);font:700 18px 'Barlow Condensed',sans-serif;text-anchor:middle;dominant-baseline:central}.pclock .hand{stroke:#d03b3b;stroke-width:5;stroke-linecap:round}.pclock .hub{fill:#d03b3b}.pcdig{font:700 44px 'Barlow Condensed',sans-serif}.pfacts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.pfacts div{display:flex;flex-direction:column;align-items:center}.pfacts b{font:700 22px 'Barlow Condensed',sans-serif}.pfacts span{font-size:12px;opacity:.75}.pwk{display:grid;grid-template-columns:78px 1fr 110px;gap:8px;align-items:center;margin:3px 0}.pbar2{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.pbar2 i{display:block;height:100%;background:var(--water)}.ltimes{display:grid;gap:4px;margin:6px 0}.plg{align-items:flex-start}.bigpick{display:grid;gap:2px;width:100%;text-align:left;border:0;border-radius:14px;background:var(--water);color:#fff;padding:14px 16px;margin:10px 0}.bigpick b{font-size:20px}.bigpick span{font-size:14px;opacity:.9}.aq{border-top:1px solid var(--line);padding:10px 0 4px}.aq>b{display:block;font-size:16px}.achips{margin:8px 0}.achips .chip .small{opacity:.8}.aq select{width:100%}.plhit{color:#1e8a4c;font-weight:700}.plmiss{color:#c88a00;font-weight:700}.plin{width:68px;text-align:center}.wkh{margin:14px 2px 4px;font-weight:700;font-size:13px;color:var(--muted,#667)}.ptight{color:#c88a00;font-size:12px}.soon{color:var(--water)}
 .pblk{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:10px 0;display:grid;gap:6px;min-width:0}
 .pbh{display:flex;gap:6px;align-items:center}.pbh input[data-f=t]{flex:1;min-width:0}.pbh input[data-f=min]{width:64px}
 .pgrow{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.pgrow select,.pgrow input,.pblk input,.pblk select{font-size:16px;padding:6px}
@@ -886,16 +886,16 @@ const WTPL=[
 const wkList=()=>Object.entries(S.wk||{}).map(([id,w])=>({id,...w}));
 const wkMine=()=>{const k=coach?[]:mySids();return wkList().filter(w=>w.uid===me||(w.sids||[]).some(id=>k.includes(id))).sort((a,b)=>(b.ts||0)-(a.ts||0))};
 const swName=id=>{const sw=S.swimmers[id];return S.prof['sw-'+id]?.nick||sw?.first||sw?.name||'Swimmer'};
-const wkRows=w=>(w.blocks||[]).filter(r=>+r.n&&+r.d);
-const wkYards=w=>wkRows(w).reduce((a,r)=>a+r.n*r.d,0);
+const wkRows=w=>(w.blocks||[]).filter(r=>+r.n&&(+r.d||+r.secs));
+const wkYards=w=>wkRows(w).reduce((a,r)=>a+r.n*(+r.d||0)*(+r.rd||1),0);
 /* a swimmer's line for one row: target per rep and the send-off to leave on */
-function wkLine(sw,r){const x=repTarget({...sw,id:sw.id},r);const rs=r.rs??WREST[r.ef]??10;
+function wkLine(sw,r){const rs=r.rs??WREST[r.ef]??10;if(+r.secs)return {t:null,so:+r.secs+rs,rest:rs};const x=repTarget({...sw,id:sw.id},r);
   if(x){const so=+r.so||Math.ceil((x.t+rs)/5)*5;return {t:x.t,so,rest:so-x.t,src:x.src}}
   return {t:null,so:+r.so||0,rest:+r.so?null:rs}}
 /* rough minutes for the whole workout for one swimmer */
 function wkMinutes(sw,w){let s=0;const fr=repBase({...sw,id:sw.id},50,'FR');const p50=fr?fr.s:45;
-  wkRows(w).forEach(r=>{const L=wkLine(sw,r);if(L.so){s+=r.n*L.so;return}const f={KK:1.7,DR:1.45,CH:1.3}[r.st]||1.3;s+=r.n*((r.d/50)*p50*f+(L.rest||10))});return Math.round(s/60)}
-function wkRowTxt(r){const ef=effOf(r.ef);return `<b>${r.n>1?esc(r.n)+' × ':''}${esc(r.d)} ${esc(strokeName(r.st))}</b> · ${esc(ef[1])}${r.ef==='R'&&+r.rp&&+r.rp!==+r.d?' ('+esc(r.rp)+' pace)':''}${+r.so?' @ '+soTxt(r.so):''}`}
+  wkRows(w).forEach(r=>{const k=+r.rd||1;const L=wkLine(sw,r);if(L.so){s+=k*r.n*L.so;return}const f={KK:1.7,DR:1.45,CH:1.3}[r.st]||1.3;s+=k*r.n*((r.d/50)*p50*f+(L.rest||10))});return Math.round(s/60)}
+function wkRowTxt(r){const ef=effOf(r.ef);return `<b>${r.n>1?esc(r.n)+' × ':''}${+r.secs?esc(r.secs)+' s':esc(r.d)} ${esc(strokeName(r.st))}</b> · ${esc(ef[1])}${r.ef==='R'&&+r.rp&&+r.rp!==+r.d?' ('+esc(r.rp)+' pace)':''}${+r.so?' @ '+soTxt(r.so):''}`}
 
 function renderWorkouts(app,head){
   const w=UI.wk&&S.wk?.[UI.wk]?{id:UI.wk,...S.wk[UI.wk]}:null;if(w){wkDay(app,w);return}
@@ -906,12 +906,14 @@ function renderWorkouts(app,head){
   ${coach||kids.length?`<button class="bigpick" id="wask"><b>Build a set${!coach&&kids.length===1?' for '+esc(swName(kids[0])):''}</b><span>Five quick questions on one page, then a set made from ${coach?'the swimmer':'your swimmer'}'s own times</span></button>`:''}
   <div class="row pbar"><button class="btn-s" id="wnew">+ Write my own</button></div>
   ${mine.map(card).join('')}
-  <div class="smc"><div class="smh"><b>${mine.length?'Start from a ready-made workout':'Pick a ready-made workout to start'}</b></div>
-  ${WTPL.map(t=>`<button class="smr wtpl" data-tpl="${t.k}"><span><b>${esc(t.t)}</b><br><span class="small">${esc(t.sub)}</span></span><span class="chev">›</span></button>`).join('')}</div>
+  <button class="smr wtpl smc" id="wlib"><span><b>Set library</b><br><span class="small">12 ready-made sets, plus warm-ups, drills, pre-sets and finishers</span></span><span class="chev">›</span></button>
+  ${kids.filter(id=>S.swimmers[id]).map(progressHTML).join('')}
   ${!coach&&!kids.length?'<p class="note">Your login is not linked to a swimmer yet. Ask Coach Francois to check the email on your SportsEngine account.</p>':''}
   <p class="small">Every rep gets a target time from your swimmer's best meet time (or a time you add), adjusted for effort. "Auto" send-offs give each swimmer their own interval: target time plus rest.</p>
+  ${coach?(()=>{const ids=[...new Set(wkLogs().map(l=>l.sid))].filter(id=>S.swimmers[id]);return ids.length?`<details class="arch"><summary class="small">Family progress (${ids.length} swimmers logging)</summary>${ids.map(progressHTML).join('')}</details>`:''})():''}
   ${fam.length?`<details class="arch"><summary class="small">Family workouts (${fam.length})</summary>${fam.map(card).join('')}</details>`:''}`;
   if($('#wask'))$('#wask').onclick=()=>askForm();
+  $('#wlib').onclick=()=>{UI.ptab2='lib';render();try{window.scrollTo(0,0)}catch{}};
   $('#wnew').onclick=()=>wkForm({blocks:[{t:'Warm-up',n:1,d:200,st:'FR',ef:'E'},{t:'Main set',n:6,d:100,st:'FR',ef:'A'},{t:'Cool-down',n:1,d:200,st:'CH',ef:'E'}]});
   app.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{const t=WTPL.find(x=>x.k===b.dataset.tpl);wkForm({title:t.t,blocks:JSON.parse(JSON.stringify(t.b))})});
   app.querySelectorAll('[data-wk]').forEach(b=>b.onclick=()=>{UI.wk=b.dataset.wk;push();render();try{window.scrollTo(0,0)}catch{}});
@@ -930,13 +932,17 @@ function wkDay(app,w){
       else line=`<div class="smr"><span class="small">${L.so?`Leave every <b>${soTxt(L.so)}</b>`:`Rest ${L.rest} s after each one`}</span></div>`}
     return `<p class="pset">${wkRowTxt(r)}</p><p class="pnote">${esc(ef[3])}</p>${r.note?`<p class="pnote">${esc(r.note)}</p>`:''}${line}`};
   const grp=[];wkRows(w).forEach(r=>{const last=grp[grp.length-1];if(last&&(last.t||'')===(r.t||''))last.rows.push(r);else grp.push({t:r.t,rows:[r]})});
-  const body=grp.map(gp=>`<div class="smc"><div class="smh"><b>${esc(gp.t||'Set')}</b></div>${gp.rows.map(one).join('')}</div>`).join('')||'<div class="empty">No sets yet. Tap Edit to add some.</div>';
-  const done=w.done||[];
+  const body=grp.map(gp=>`<div class="smc"><div class="smh"><b>${esc(gp.t||'Set')}</b></div>${+gp.rows[0].rd>1?`<p class="rounds"><b>${gp.rows[0].rd} rounds of:</b></p>`:''}${gp.rows.map(one).join('')}</div>`).join('')||'<div class="empty">No sets yet. Tap Edit to add some.</div>';
+  const logs=pick?wkLogs(pick,w.id):[];const done=[...new Set([...(w.done||[]),...logs.map(l=>l.date)])].sort();
+  const canLog=pick&&(coach||mySids().includes(pick));
   app.innerHTML=`${navbar(esc(w.title||'Workout'),`${ids.map(swName).map(esc).join(', ')}${w.date?' · '+esc(pDay(w.date)):''}`)}
+  <div class="row pbar"><button class="btn-p" id="wclock">⏱ Pace clock</button>${canLog?`<button class="btn-p" id="wlog">Log it</button>`:''}</div>
   ${w.ask&&(own||coach)?`<div class="row pbar"><button class="btn-s" id="whard">Make it harder</button><button class="btn-s" id="weasy">Make it easier</button><button class="btn-s" id="wagain">Change answers</button></div>`:''}
-  <div class="row pbar">${own||coach?'<button class="btn-s" id="wedit">Edit</button>':''}<button class="btn-s" id="wcopy">Copy</button><button class="btn-s" id="wprint">Print</button>${own?`<button class="btn-p" id="wdone">Mark done today</button>`:''}</div>
+  ${w.lib&&(own||coach)?`<div class="row pbar"><button class="btn-s" id="wshort"${(w.lib.scale??.4)<=0?' disabled':''}>Shorter</button><button class="btn-s" id="wlong"${(w.lib.scale??.4)>=1?' disabled':''}>Longer</button></div>`:''}
+  <div class="row pbar">${own||coach?'<button class="btn-s" id="wedit">Edit</button>':''}<button class="btn-s" id="wcopy">Copy</button><button class="btn-s" id="wprint">Print</button></div>
   ${chips}${body}
   <div class="smc"><div class="smr"><span>Total</span><span class="smv on">${wkYards(w).toLocaleString()} yards${sw?` · about ${wkMinutes(sw,w)} min`:''}</span></div>${done.length?`<div class="smr"><span class="small">Done ${done.length}×: ${done.slice(-5).map(d=>esc(dshort(d))).join(', ')}</span></div>`:''}</div>
+  ${logs.length?`<div class="smc"><div class="smh"><b>${esc(swName(pick))}'s logged swims</b></div>${logs.slice(0,5).map(l=>`<div class="smr"><span class="small"><b>${esc(dmd(l.date))}</b> · ${(l.yds||0).toLocaleString()} of ${(l.plan||0).toLocaleString()} yd · effort ${l.effort}/10${(l.times||[]).filter(t=>t.target).map(t=>` · ${esc(t.row)}: held ${t.times.filter(v=>v<=t.target+.5).length} of ${t.times.length}`).join('')}</span></div>`).join('')}</div>`:''}
   ${sw&&(own||coach)?`<div class="smc"><div class="smh"><b>${esc(swName(pick))}'s practice times</b></div><p class="pnote">No meet time for a stroke, or a newer practice time? Add it here and every target updates.${missing.size?` Missing: ${[...missing].map(strokeName).join(', ')}.`:''}</p>
     <form id="wpt" class="row" style="gap:6px;flex-wrap:wrap;padding-bottom:8px"><select name="d" aria-label="Distance">${[25,50,100,200].map(x=>`<option${x===50?' selected':''}>${x}</option>`).join('')}</select><select name="st" aria-label="Stroke">${['FR','BK','BR','FL','IM'].map(k=>`<option value="${k}"${missing.has(k)?' selected':''}>${strokeName(k)}</option>`).join('')}</select><input name="t" placeholder="0:42.5" inputmode="decimal" aria-label="Time" style="width:90px"><button class="btn-s">Add time</button></form>
     ${Object.entries(S.prof['sw-'+pick]?.pt||{}).map(([c,t])=>`<div class="smr"><span>${esc(c.split(' ')[0])} ${esc(strokeName(c.split(' ')[1]))}</span><span class="smv">${esc(t)}</span><button class="lnk" data-rmpt="${esc(c)}" aria-label="Remove">✕</button></div>`).join('')}</div>`:''}`;
@@ -948,6 +954,10 @@ function wkDay(app,w){
   if($('#whard'))$('#whard').onclick=()=>{if((w.step||0)>=6)return toast('That is as far as it goes');askSave({...w.ask,sid:w.sids[0]},(w.step||0)+1,w.id)};
   if($('#weasy'))$('#weasy').onclick=()=>{if((w.step||0)<=-2)return toast('That is as easy as it goes');askSave({...w.ask,sid:w.sids[0]},(w.step||0)-1,w.id)};
   if($('#wagain'))$('#wagain').onclick=()=>askForm({...w.ask,sid:w.sids[0],last:''});
+  $('#wclock').onclick=()=>paceClock(w,sw);
+  if($('#wlog'))$('#wlog').onclick=()=>logForm(w,pick);
+  if($('#wshort'))$('#wshort').onclick=()=>libSaveWk(w.lib.id,w.sids[0],w.lib.ev,Math.max(0,(w.lib.scale??.4)-.2),w.id);
+  if($('#wlong'))$('#wlong').onclick=()=>libSaveWk(w.lib.id,w.sids[0],w.lib.ev,Math.min(1,(w.lib.scale??.4)+.2),w.id);
   if($('#wdone'))$('#wdone').onclick=()=>{const t=todayStr();if(done.includes(t))return toast('Already marked done today');
     openDlg(`<div class="dlgbar"><button type="button" class="lnk" id="cx">‹ Back</button><b>Nice work!</b><span></span></div><p>How did it go?</p>
     <div class="hwb">${ALAST.filter(x=>x[0]!=='first').map(x=>`<button class="btn-p" data-fb="${x[0]}">${esc(x[1])}</button>`).join('')}</div><p class="small">The next set ${w.ask?'built for this swimmer':'you build'} uses this to set the rest and reps.</p>`);
@@ -982,8 +992,9 @@ function askGuess(sw,ev){const [ds,st]=ev.split(' ');const d=+ds;
   if(d===50)return {g:'speed',why:'A 50 is speed, breakout and finish.'};
   return {g:d>=400?'endurance':'pace',why:`Add a ${evTxt((half||50)+' '+st)} time and this will show whether it's speed or the back half.`}}
 /* last time this swimmer did a built set: how it went */
-function askLast(sid){const w=wkList().filter(x=>x.ask&&(x.sids||[]).includes(sid)&&(x.done||[]).length).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
-  if(!w)return null;const d=w.done[w.done.length-1];return {w,date:d,fb:w.fb?.[d]||null,step:w.step||0}}
+function askLast(sid){const l=wkLogs(sid).find(x=>S.wk?.[x.wid]?.ask);if(l){const w={id:l.wid,...S.wk[l.wid]};return {w,date:l.date,fb:l.fb||null,step:w.step||0,next:l.next||[]}}
+  const w=wkList().filter(x=>x.ask&&(x.sids||[]).includes(sid)&&(x.done||[]).length).sort((a,b)=>(b.ts||0)-(a.ts||0))[0];
+  if(!w)return null;const d=w.done[w.done.length-1];return {w,date:d,fb:w.fb?.[d]||null,step:w.step||0,next:[]}}
 
 /* the set itself */
 function askBuild(sw,a,fix){
@@ -1031,7 +1042,7 @@ function askForm(pre){
   if(!pool.length)return toast(coach?'No swimmers on the roster yet':'Your login is not linked to a swimmer yet');
   const A={sid:pre?.sid&&pool.includes(pre.sid)?pre.sid:pool[0],ev:pre?.ev||'',gap:pre?.gap||'auto',feel:pre?.feel||'ok',last:pre?.last||'',time:pre?.time||'s25'};
   const sync=()=>{const sw={...S.swimmers[A.sid],id:A.sid};const evs=askEvents(sw);if(!A.ev||!AEVS.includes(A.ev))A.ev=evs[0]||'100 FR';
-    if(!A.last){const l=askLast(A.sid);A.last=l?.fb||(l?'right':'first')}return sw};
+    if(!A.last){const l=askLast(A.sid);A.last=l?.fb||(l?'right':'first');const nx=(l?.next||[]).find(x=>['speed','pace','endurance','walls','technique'].includes(x));if(nx&&!A._g){A.gap=nx;A._g=1}}return sw};
   const ch=(k,list,sub)=>`<div class="chips achips" role="radiogroup">${list.map(x=>`<button type="button" class="chip" data-a="${k}" data-v="${esc(x[0])}" aria-pressed="${A[k]===x[0]}">${esc(x[1])}${sub&&x[2]?`<span class="small"> · ${esc(x[2])}</span>`:''}</button>`).join('')}</div>`;
   const draw=()=>{const sw=sync();const evs=askEvents(sw);const g=askGuess(sw,A.ev);const im=A.ev.endsWith('IM');const l=askLast(A.sid);
     const quick=[...new Set([A.ev,...evs.slice(0,5)])];
@@ -1059,6 +1070,244 @@ async function askSave(A,fix,wid){
   const id=wid||('w-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
   try{await db.doc('workouts/'+id).set(out);if(!wid)closeDlg();setTimeout(()=>{UI.tab='prac';UI.ptab2='wk';UI.wk=id;UI.wsw=null;if(!wid)push();render();try{window.scrollTo(0,0)}catch{}},wid?0:420);if(wid)toast(fix>(old.step||0)?'Harder: less rest, more reps':'Easier: more rest, fewer reps')}
   catch(e){toast('Could not save: '+(e.code||e.message))}
+}
+
+/* ---------- set library: Yev's sets for Vision Swim, including ideas from David C. Salo's SprintSalo (reworded, src "salo") ----------
+   item: n reps (or [fewest, most]) × d yards. st: E event stroke, B event stroke (free for fly), W weakest IM leg, free, kick, pull, choice, im, FL BK BR.
+   e: easy drill build steady aero thr fast sprint kick kickfast pull p100 p200 p500 rp(race pace for the event) race rb(broken race). rest in seconds, hr = go on pulse. */
+const YLIB=[
+ /* warm-ups and warm-downs */
+ {id:'v_wu',src:'vs',ph:'warm',name:'Standard warm-up',items:[{n:1,d:400,st:'free',e:'easy',rest:20,t:'50 catch-up, 50 free, repeat. Long strokes.'},{n:1,d:200,st:'kick',e:'kick',rest:20,t:'Flutter kick'},{n:4,d:50,st:'free',e:'build',rest:15,t:'25 breakout, 25 build'}],note:'Count strokes on the last 50 of the 400. It should match last time.'},
+ {id:'s_wu',src:'salo',ph:'warm',name:'Steady warm-up',items:[{n:1,d:400,st:'free',e:'easy',rest:20,t:'Easy, long strokes'},{n:4,d:100,st:'free',e:'drill',rest:10,t:'75 free, 25 your stroke'},{n:4,d:50,st:'free',e:'build',rest:10,t:'Build each one'}],note:'Same warm-up every time, so your body learns when it is ready to go fast.'},
+ {id:'v_wu_s',src:'vs',ph:'warm',name:'Short warm-up',items:[{n:1,d:200,st:'free',e:'easy',rest:20,t:'50 catch-up, 50 free. Long strokes.'},{n:1,d:100,st:'kick',e:'kick',rest:20,t:'Flutter kick'},{n:4,d:25,st:'free',e:'build',rest:15,t:'Build each one'}],note:'Long strokes and a strong body line.'},
+ {id:'v_cd',src:'vs',ph:'cool',name:'Warm-down',items:[{n:1,d:200,st:'free',e:'easy',rest:15,t:'Easy'},{n:4,d:50,st:'choice',e:'drill',rest:10,t:'Technique only, hold your stroke count'}],note:'Finish when you feel you could race one more.'},
+ {id:'v_cd_s',src:'vs',ph:'cool',name:'Short warm-down',items:[{n:1,d:100,st:'free',e:'easy',rest:15,t:'Easy'},{n:2,d:25,st:'choice',e:'drill',rest:10,t:'Perfect technique'}],note:'Finish feeling loose.'},
+ /* drills and skills */
+ {id:'v_line',src:'vs',ph:'skill',name:'Body line',items:[{n:8,d:25,st:'E',e:'drill',rest:20,t:'Push, glide to a mark, six kicks in streamline, then three long strokes and easy in'}],note:'Hands locked, head neutral, body tight. Measure how far out you break the surface.'},
+ {id:'v_stream',src:'vs',ph:'skill',name:'Streamline and breakout',items:[{n:4,d:25,st:'kick',e:'kick',rest:20,t:'Streamline kick to your mark, easy in'},{n:4,d:25,st:'E',e:'build',rest:20,t:'Streamline, underwater kicks, breakout, build to the wall'}],note:'Six kicks off every wall for free and fly, eight for back.'},
+ {id:'v_undul',src:'vs',ph:'skill',name:'Undulation',strokes:['FL'],items:[{n:4,d:25,st:'kick',e:'kick',rest:20,t:'Body dolphin on your front'},{n:4,d:25,st:'FL',e:'drill',rest:20,t:'3 right arm, 3 left arm, 3 full stroke'}],note:'Dolphin from the chest, not the knees. Stop when the hips stop answering.'},
+ {id:'v_pull_out',src:'vs',ph:'skill',name:'Pullouts',strokes:['BR'],items:[{n:8,d:25,st:'BR',e:'build',rest:25,t:'Full pullout to the same mark, three fast strokes, easy in'}],note:'Pull, dolphin, kick, then rise into the first stroke.'},
+ {id:'v_backrot',src:'vs',ph:'skill',name:'Backstroke rotation',strokes:['BK'],items:[{n:8,d:25,st:'BK',e:'drill',rest:20,t:'Odd: eight kicks underwater to a set mark. Even: catch drill, rotate from the hips'}],note:'Hips at the surface, head still.'},
+ {id:'v_imturn',src:'vs',ph:'skill',name:'IM transitions',strokes:['IM'],items:[{n:9,d:50,st:'im',e:'drill',rest:20,t:'25 into the wall, turn, 25 out. Three each: fly to back, back to breast, breast to free'}],note:'The transitions win and lose real time. Body tight through every turn.'},
+ {id:'v_turns',src:'vs',ph:'skill',name:'Turns',items:[{n:8,d:25,st:'E',e:'build',rest:30,t:'Start mid-pool: fast in, fast rotation, hard push, streamline, breakout'}],note:'Measure 5 yards in to 10 yards out.'},
+ {id:'s7k',src:'salo',ph:'pre',name:'Kick 50s and a dropping 100',rounds:[2,3],items:[{n:3,d:50,st:'kick',e:'kickfast',rest:15,t:'Fast, take a stroke into each wall'},{n:1,d:100,st:'kick',e:'kick',rest:30,t:'Each 25 faster than the last'}]},
+ {id:'s9k',src:'salo',ph:'pre',name:'Kick sprints and stretch',rounds:[2,4],items:[{n:3,d:25,st:'kick',e:'kickfast',rest:10,t:'Sprint, stroke into the wall'},{n:1,d:100,st:'kick',e:'kick',rest:30,t:'Long and easy, work the walls'}]},
+ {id:'s13k',src:'salo',ph:'pre',name:'Wall kick 50s',items:[{n:[4,6],d:50,st:'E',e:'fast',rest:20,t:'Kick hard against the wall for 5 seconds, flip straight into a fast 50, finish with a flip'}],note:'The turn starts from tired legs, like the last wall of a race.'},
+ {id:'s3f',src:'salo',ph:'pre',name:'Flag-kick 50s',items:[{n:[6,12],d:50,st:'E',e:'build',rest:15,t:'Stop at the flags and kick in place 10 seconds, then swim the rest strong'}],note:'Halfway through, cut the kick in place to 5 seconds.'},
+ {id:'s9p',src:'salo',ph:'pre',name:'Pull: build, build, hold',rounds:[2,4],items:[{n:2,d:50,st:'pull',e:'build',rest:20,t:'Build into pace'},{n:1,d:100,st:'pull',e:'pull',rest:30,t:'Hold that pace'}]},
+ {id:'s20p',src:'salo',ph:'pre',name:'Pull: even, fast, even',rounds:[2,3],items:[{n:2,d:50,st:'pull',e:'pull',rest:20,t:'Even pace'},{n:4,d:25,st:'pull',e:'fast',rest:15,t:'Fast'},{n:2,d:50,st:'pull',e:'pull',rest:20,t:'Back to even pace'}]},
+ {id:'s2p',src:'salo',ph:'pre',name:'Scull, pull, sprint 100s',items:[{n:[3,6],d:100,st:'pull',e:'pull',rest:15,t:'First 20 head-up scull, pull the middle, sprint the last 25'}]},
+ {id:'s12d',src:'salo',ph:'pre',name:'Fists and sprints 75s',items:[{n:[4,6],d:75,st:'E',e:'build',rest:15,t:'25 half kick half sprint, 25 half fists half sprint, 25 sprint'}],note:'Open the hands after the fists and feel how much water you hold.'},
+ {id:'s5t',src:'salo',ph:'pre',name:'Turn bursts and fast 100s',rounds:[2,3],items:[{n:6,d:15,st:'E',e:'sprint',rest:15,t:'Full speed in and out of the turn'},{n:1,d:100,st:'E',e:'fast',rest:45,t:'Fast, use those turns'}]},
+ {id:'s2im',src:'salo',ph:'pre',name:'IM switch 75s',strokes:['IM'],rounds:[1,2],items:[{n:6,d:75,st:'im',e:'build',rest:15,t:'1: 50 fly 25 back. 2: 25 fly 50 back. 3: 50 back 25 breast. 4: 25 back 50 breast. 5: 50 breast 25 free. 6: 25 breast 50 free'}],note:'Take 5 seconds at the stroke change, no more.'},
+ {id:'s23im',src:'salo',ph:'pre',name:'IM order kick and build 50s',strokes:['IM'],items:[{n:[6,9],d:50,st:'im',e:'build',rest:25,t:'25 kick, 25 build swim. Go through the strokes in IM order'}]},
+ {id:'v_free200',src:'vs',ph:'pre',name:'Technical 200s',strokes:['FR'],items:[{n:[2,4],d:200,st:'free',e:'steady',rest:25,t:'50 long strokes, 50 on your breathing pattern, 50 one stroke fewer each length, 50 at 500 rhythm'}]},
+ {id:'v_flypre',src:'vs',ph:'pre',name:'Fly rhythm 100s',strokes:['FL','IM'],items:[{n:[3,4],d:100,st:'FL',e:'drill',rest:25,t:'25 body dolphin, 25 3-3-3 arms, 25 build, 25 at race tempo'}],note:'Fins are fine here. Take them off for the main set and keep the rhythm.'},
+ {id:'v_backpre',src:'vs',ph:'pre',name:'Back tempo 100s',strokes:['BK'],items:[{n:[3,6],d:100,st:'BK',e:'drill',rest:20,t:'25 underwater kick to your mark, 25 catch drill, 25 build, 25 at race tempo'}]},
+ {id:'v_brpre',src:'vs',ph:'pre',name:'Breast tempo 25s',strokes:['BR','IM'],rounds:[2,4],items:[{n:4,d:25,st:'BR',e:'build',rest:20,t:'1: pullout plus 2 strokes. 2: kick. 3: build the tempo. 4: race tempo'}]},
+ {id:'v_impre',src:'vs',ph:'pre',name:'IM 100s, faster second half',strokes:['IM'],items:[{n:[4,6],d:100,st:'im',e:'steady',rest:20,t:'Second 50 faster than the first'}]},
+ /* finishers */
+ {id:'s36f',src:'salo',ph:'fin',name:'Sprint 25s',items:[{n:[4,8],d:25,st:'E',e:'sprint',rest:30,t:'Sprint every one'}]},
+ {id:'s3v',src:'salo',ph:'fin',name:'Vertical kick',items:[{n:6,secs:20,st:'kick',e:'kickfast',rest:40,t:'20 seconds vertical kick in deep water, arms in streamline or at your sides'}]},
+ {id:'s18f',src:'salo',ph:'fin',name:'Mid-pool flips',items:[{n:[6,10],d:25,st:'free',e:'sprint',rest:30,t:'Sprint to the middle, flip with no wall, sprint back'}]},
+ {id:'v_close',src:'vs',ph:'fin',name:'Closing 100s',items:[{n:[2,4],d:100,st:'E',e:'p500',rest:20,t:'Each one faster. The last is the last 100 of your race'}]},
+ {id:'v_detail',src:'vs',ph:'fin',name:'Detail 25s',items:[{n:4,d:25,st:'E',e:'build',rest:35,t:'1: perfect wall. 2: fastest tempo you can control. 3: controlled breath. 4: perfect finish'}]},
+ {id:'v_relay',src:'vs',ph:'fin',name:'Relay exchanges',items:[{n:[4,8],d:25,st:'choice',e:'sprint',rest:45,t:'With a partner: legal exchange first, then fast'}]},
+ {id:'s1test',src:'salo',ph:'fin',name:'Pulse check 100s',items:[{n:8,d:100,st:'E',e:'steady',rest:180,t:'Effort 70, 80, 90, 100, 100, 90, 80, 70 percent. After each, count your pulse for 10 seconds right away, at :30 and at :60'}],note:'A fitness check: repeat every three weeks with the same warm-up. Same speed with lower pulse counts means you are fitter.'}
+];
+/* the stages the 12 ready-made sets are built from: open, work, close */
+const YSTG={
+ o_settle:{src:'vs',name:'Settle in',items:[{n:[1,4],d:200,st:'free',e:'aero',rest:15,t:'50 long strokes, 50 on your breathing pattern, 50 one stroke fewer each length, 50 smooth'}]},
+ o_find:{src:'vs',name:'Find the pace',items:[{n:[4,8],d:50,st:'B',e:'thr',rest:15,t:'Start easy and drop a second each time until the last ones are right on it'}]},
+ o_wake:{src:'salo',name:'Wake up the speed',rounds:[1,3],items:[{n:3,d:25,st:'E',e:'sprint',rest:10,t:'Sprint'},{n:1,d:50,st:'E',e:'rp',rest:60,t:'{rp}, on tired arms'}]},
+ o_waked:{src:'salo',name:'Wake up the speed',rounds:[1,3],items:[{n:3,d:25,st:'E',e:'fast',rest:10,t:'Fast'},{n:1,d:100,st:'E',e:'rp',rest:45,t:'{rp}, on tired arms'}]},
+ o_feel:{src:'salo',name:'Feel the water',items:[{n:[2,5],d:75,st:'B',e:'drill',rest:20,t:'25 scull, 25 fists, 25 long strokes with open hands'}]},
+ o_switch:{src:'salo',name:'Switches',rounds:[1,4],items:[{n:3,d:75,st:'im',e:'build',rest:20,t:'1: 50 fly, 25 back. 2: 50 back, 25 breast. 3: 50 breast, 25 free'}]},
+ o_break:{src:'vs',name:'Breakouts',items:[{n:[4,8],d:25,st:'E',e:'build',rest:30,t:'Tight streamline, strong kicks, clean breakout, then easy to the wall'}]},
+ o_kick:{src:'salo',name:'Wake the legs up',rounds:[1,2],items:[{n:3,d:50,st:'kick',e:'kickfast',rest:15,t:'Fast, take a stroke into each wall'},{n:1,d:100,st:'kick',e:'kick',rest:30,t:'Each 25 faster than the last'}]},
+ o_scull:{src:'salo',name:'Scull, pull, sprint',items:[{n:[2,5],d:100,st:'pull',e:'pull',rest:15,t:'First 20 head-up scull, pull the middle, sprint the last 25'}]},
+ o_turns:{src:'vs',name:'Turns from mid-pool',items:[{n:[4,8],d:25,st:'E',e:'build',rest:30,t:'Fast in, quick turn, hard push, streamline, breakout'}]},
+ o_neg:{src:'vs',name:'Faster second half',items:[{n:[2,6],d:100,st:'B',e:'thr',rest:20,t:'Second 50 faster than the first'}]},
+ o_race25:{src:'vs',name:'First 25 of the race',items:[{n:[3,6],d:25,st:'E',e:'sprint',rest:40,t:'Race start or hard push. Practice the exact breakout you will race'}]},
+ o_loose:{src:'vs',name:'Loosen up',items:[{n:[1,2],d:200,st:'free',e:'easy',rest:20,t:'Easy, longest strokes you have'}]},
+ w_base:{src:'mix',name:'Three steady, one with a gear change',rounds:[1,8],items:[{n:3,d:100,st:'free',e:'aero',rest:10,t:'Even pace, same stroke count on all three'},{n:1,d:100,st:'B',e:'thr',rest:20,t:'75, five seconds on the wall, then a quicker 25'}],note:'Same effort all the way through. The times come down because the stroke gets longer, not because you push harder.'},
+ w_thr:{src:'mix',name:'Hold it',rounds:[1,7],items:[{n:2,d:100,st:'B',e:'thr',rest:15,t:'Even, both 50s the same'},{n:1,d:100,st:'B',e:'thr',rest:25,t:'Take ten seconds at the 50, then match your first half'},{n:1,d:100,st:'B',e:'thr',rest:15,t:'Straight through, second 50 faster'}],roundRest:30,note:'Miss the time twice in a row? Take more rest, not a slower swim.'},
+ w_rp50:{src:'mix',name:'Race pace 50s',items:[{n:[6,30],d:50,st:'E',e:'rp',rest:25,t:'{rp}. Every two in a row should land within a second of each other'}],note:'Miss two in a row? Skip one, then get back on it. How many good ones you hit is your score.'},
+ w_stroke:{src:'mix',name:'Drill it, count it, race it',rounds:[1,9],items:[{n:4,d:25,st:'E',e:'build',rest:20,t:'1: {drill}. 2: swim and count strokes. 3: one stroke fewer. 4: race tempo, same count'},{n:1,d:50,st:'E',e:'p200',rest:30,t:'Put it together and count both lengths'}],note:'When the count goes up, go back to the drill for one length.'},
+ w_im:{src:'mix',name:'{W}, then IM',rounds:[1,7],items:[{n:3,d:50,st:'W',e:'p200',rest:20,t:'Your {w} at 200 pace'},{n:1,d:100,st:'im',e:'p200',rest:30,t:'Second 50 faster than the first. Tight through every stroke change'}]},
+ w_25s:{src:'mix',name:'25s that count',rounds:[1,6],items:[{n:4,d:25,st:'E',e:'sprint',rest:40,t:'All out with a clean breakout'},{n:1,d:50,st:'free',e:'easy',rest:30,t:'Easy'}],note:'More than half a second off the time does not count. Two misses in a row and you are done sprinting for today.'},
+ w_kick:{src:'mix',name:'Kick on tired legs',items:[{n:[6,24],d:50,st:'kick',e:'kickfast',rest:20,t:'Streamline kick, no board. Kick the wall hard for five seconds before every fourth one'}],note:'Every one within two seconds of the first.'},
+ w_pull:{src:'mix',name:'Pull, then keep the grip',rounds:[1,6],items:[{n:2,d:50,st:'pull',e:'pull',rest:15,t:'Even pace'},{n:4,d:25,st:'pull',e:'fast',rest:15,t:'Fast'},{n:1,d:100,st:'B',e:'thr',rest:30,t:'No gear. Hold the same amount of water'}]},
+ w_walls:{src:'mix',name:'Turn bursts and 100s',rounds:[1,7],items:[{n:4,d:15,st:'E',e:'sprint',rest:15,t:'Full speed into the turn and out past the flags'},{n:1,d:100,st:'B',e:'fast',rest:40,t:'Same breakout distance off every wall'}]},
+ w_backs:{src:'mix',name:'75 and close',rounds:[2,8],items:[{n:1,d:75,st:'E',e:'p100',rest:10,t:'100 pace, hold on'},{n:1,d:25,st:'E',e:'sprint',rest:90,t:'Finish it. Add the two together'}],note:'The 25 should be as fast as the first 25 of your race.'},
+ w_backm:{src:'mix',name:'150 and close',rounds:[1,7],items:[{n:1,d:150,st:'B',e:'rp',rest:10,t:'{rp}, second half faster'},{n:1,d:50,st:'B',e:'rp',rest:75,t:'Finish it. Add the two together'}]},
+ w_broken:{src:'mix',name:'Broken races',rounds:[1,6],items:[{n:1,d:'RB',st:'E',e:'rb',rest:120,t:'{broken}'},{n:1,d:100,st:'free',e:'easy',rest:20,t:'Easy, and call your next split out loud'}],note:'Say the time you want before you go. Write down what you got.'},
+ w_sharp:{src:'salo',name:'Sprint and stretch',rounds:[4,16],items:[{n:1,d:25,st:'E',e:'sprint',rest:15,t:'Sprint'},{n:1,d:25,st:'free',e:'easy',rest:25,t:'Long and easy'}],note:'Finish feeling quick, not tired.'},
+ c_speed:{src:'salo',name:'Fast off the top',items:[{n:[3,10],d:25,st:'E',e:'sprint',rest:35,t:'Fastest first ten yards you have, then carry it to the wall'}]},
+ c_pace:{src:'salo',name:'Hold the middle',items:[{n:[2,8],d:75,st:'E',e:'rp',rest:45,t:'{rp}. The middle 25 is the one that slips, so make all three the same'}]},
+ c_paced:{src:'salo',name:'Hold the middle',items:[{n:[2,10],d:100,st:'E',e:'p500',rest:15,t:'75, five seconds on the wall, 25. All at 500 pace'}]},
+ c_end:{src:'salo',name:'Bring it home',rounds:[1,5],items:[{n:2,d:25,st:'E',e:'sprint',rest:10,t:'All out'},{n:1,d:50,st:'E',e:'rp',rest:60,t:'{rp} on tired arms. This is the end of your race'}]},
+ c_endd:{src:'vs',name:'Bring it home',items:[{n:[2,8],d:100,st:'E',e:'p500',rest:20,t:'Each one faster. The last one is the last 100 of your race'}]},
+ c_walls:{src:'salo',name:'Win the walls',rounds:[1,5],items:[{n:4,d:15,st:'E',e:'sprint',rest:15,t:'Full speed in and out of the turn'},{n:1,d:50,st:'E',e:'fast',rest:30,t:'Use that same turn'}]},
+ c_tech:{src:'vs',name:'Keep the stroke at speed',items:[{n:[3,10],d:50,st:'B',e:'build',rest:20,t:'Count the first one. Each one gets faster and the count stays the same'}]},
+ c_weak:{src:'vs',name:'{W} last',items:[{n:[3,10],d:50,st:'W',e:'p200',rest:25,t:'Your {w} when you are tired. Hold 200 pace'}]},
+ c_kick:{src:'salo',name:'Legs last',items:[{n:[4,12],d:25,st:'kick',e:'kickfast',rest:15,t:'Sprint, take a stroke into the wall'}]},
+ c_pull:{src:'salo',name:'Pull it home',items:[{n:[4,12],d:25,st:'pull',e:'fast',rest:20,t:'Fast, high elbows, finish every stroke'}]}
+};
+/* the 12 ready-made sets. fam: which events they fit (s 50/100, m 200, d 400 and up, i IM). parts: [stage ids, first that fits]. */
+const YREADY=[
+ {id:'r_base',name:'Aerobic base',fam:'smdi',say:'Long, even swimming that gets quicker without getting harder.',parts:[['o_settle'],['w_base'],['c_end','c_endd']]},
+ {id:'r_thr',name:'Threshold 100s',fam:'smdi',say:'The fastest pace you can hold on short rest.',parts:[['o_find'],['w_thr'],['c_pace','c_paced']]},
+ {id:'r_rp50',name:'Race pace 50s',fam:'smd',say:'As many 50s as you can at the exact speed you race.',parts:[['o_wake','o_waked'],['w_rp50'],['c_end','c_endd']]},
+ {id:'r_stroke',name:'Stroke builder',fam:'smd',say:'Drill it, count it, then keep it at race tempo.',parts:[['o_feel'],['w_stroke'],['c_tech']]},
+ {id:'r_im',name:'IM day',fam:'i',say:'Stroke changes, extra work on your weakest leg, then IM at pace.',parts:[['o_switch'],['w_im'],['c_weak']]},
+ {id:'r_speed',name:'Speed 25s',fam:'smi',say:'Full speed, full rest, clean breakouts.',parts:[['o_break'],['w_25s'],['c_speed']]},
+ {id:'r_back',name:'Back-half builder',fam:'smdi',say:'Learn to finish faster than you started.',parts:[['o_neg'],['w_backs','w_backm'],['c_end','c_endd']]},
+ {id:'r_race',name:'Race rehearsal',fam:'smdi',say:'Your race in pieces, so the whole thing feels familiar.',parts:[['o_race25'],['w_broken'],['c_walls']]},
+ {id:'r_walls',name:'Turns and breakouts',fam:'smdi',say:'Free time off every wall.',parts:[['o_turns','o_break'],['w_walls'],['c_walls']]},
+ {id:'r_kick',name:'Kick engine',fam:'smdi',say:'Legs that still work at the end of the race.',parts:[['o_kick'],['w_kick'],['c_kick']]},
+ {id:'r_pull',name:'Pull and power',fam:'smdi',say:'Hold more water, then keep that grip with no gear.',parts:[['o_scull'],['w_pull'],['c_pull']]},
+ {id:'r_sharp',name:'Meet-week sharpener',fam:'smdi',say:'Short and quick, for the last days before a meet.',parts:[['o_loose'],['w_sharp'],['c_speed']]}
+];
+/* which stages fit which events */
+const YFIT={o_wake:'sm',o_waked:'d',c_pace:'smi',c_paced:'d',c_end:'smi',c_endd:'d',w_backs:'s',w_backm:'mdi',o_turns:'smd',w_rp50:'smd',c_weak:'i',w_im:'i',o_switch:'i'};
+const yfam=ev=>{const [d,s]=ev.split(' ');return s==='IM'?'i':+d<=100?'s':+d===200?'m':'d'};
+/* turn a library piece into workout rows for one swimmer and event. scale 0 = smallest version, 1 = biggest */
+const YEF={easy:['E'],drill:['E'],build:['A'],steady:['A'],aero:['A'],thr:['T'],fast:['T'],sprint:['S'],kick:['E'],kickfast:['S'],pull:['A'],p100:['R',100],p200:['R',200],p500:['R',500]};
+const RPW={100:'100 pace',200:'200 pace',500:'500 pace'};
+function yRows(def,name,ev,weak,scale){
+  const [ds,s]=ev.split(' ');const D=+ds;const rpD=D<=100?100:(D===200||s==='IM')?200:500;
+  const pick=v=>Array.isArray(v)?Math.round(v[0]+(v[1]-v[0])*scale):v;
+  const txt=t=>String(t||'').replace(/\{rp\}/g,RPW[rpD]).replace(/\{w\}/g,strokeName(weak).toLowerCase()).replace(/\{W\}/g,strokeName(weak)).replace(/\{drill\}/g,(ADRILL[s]||ADRILL.FR).toLowerCase())
+    .replace(/\{broken\}/g,D===50?'Ten seconds rest at the 25. Add up the two halves':D>200?'Ten seconds rest at every 50, all at 500 pace':'Ten seconds rest at every 50. Take the rest out and beat your best');
+  const rd=def.rounds?pick(def.rounds):1;const t=txt(name||def.name);
+  return def.items.map((it,k)=>{
+    let d=it.d==='R'?D:it.d==='RB'?Math.min(D,200):it.d||0;
+    const imSt=dd=>dd>=100?'IM':'CH';
+    let st={E:s==='IM'?imSt(d):s,B:s==='FL'?'FR':s==='IM'?imSt(d):s,W:weak,free:'FR',kick:'KK',pull:'FR',choice:'CH',im:imSt(d)}[it.st]||it.st;
+    let [ef,rp]=it.e==='rp'?['R',rpD]:it.e==='race'?['R',D]:it.e==='rb'?['R',Math.min(D,200)]:(YEF[it.e]||['A']);
+    let note=(it.st==='pull'?'Pull with a buoy. ':'')+(st==='CH'&&(it.st==='im'||s==='IM')?'IM order. ':'')+txt(it.t)+(it.hr?` Go when your 10-second pulse is back to ${it.hr}.`:'');
+    if(k===def.items.length-1&&def.roundRest&&rd>1)note=note.replace(/([^.!?])$/,'$1.')+` Take ${def.roundRest} s extra between rounds.`;
+    const r={t,n:pick(it.n),d,st,ef,rp:rp||0,so:0,rs:it.hr?40:(it.rest??20),note,rd};if(it.secs){r.secs=it.secs;r.d=0}return r});
+}
+const yWeak=(sw,ev)=>{if(!ev.endsWith('IM'))return 'FL';const g=askGuess(sw,ev).g;return ['FL','BK','BR','FR'].includes(g)?g:'FL'};
+const yFits=(id,fam)=>!YFIT[id]||YFIT[id].includes(fam);
+/* the event a set is shown for: the chosen one if the set fits it, else one that does */
+function yEvent(r,ev,sw){const f=yfam(ev);if(!r.fam||r.fam.includes(f))return ev;const evs=askEvents(sw).filter(e=>r.fam.includes(yfam(e)));return evs[0]||(r.fam==='i'?'200 IM':'100 FR')}
+function yReadyRows(r,sw,ev,scale){const f=yfam(ev);const w=yWeak(sw,ev);return [].concat(...r.parts.map(ids=>{const id=ids.find(x=>yFits(x,f))||ids[0];const g=YSTG[id];return yRows(g,g.name,ev,w,scale)}))}
+function yPieceFits(p,ev){if(!p.strokes)return true;const s=ev.split(' ')[1];return p.strokes.includes(s)}
+const yRowsFor=(item,sw,ev,scale)=>item.parts?yReadyRows(item,sw,ev,scale):yRows(item,item.name,ev,yWeak(sw,ev),scale);
+const YPH={ready:'Ready-made sets',warm:'Warm-ups',cool:'Warm-downs',skill:'Drills and skills',pre:'Pre-sets',fin:'Finishers'};
+
+/* rows grouped into blocks for display, with each swimmer's target and send-off */
+function rowsHTML(rows,sw){
+  const grp=[];rows.forEach(r=>{const last=grp[grp.length-1];if(last&&(last.t||'')===(r.t||''))last.rows.push(r);else grp.push({t:r.t,rows:[r]})});
+  return grp.map(g=>{const rd=+g.rows[0].rd||1;return `<div class="smc"><div class="smh"><b>${esc(g.t||'Set')}</b></div>${rd>1?`<p class="rounds"><b>${rd} rounds of:</b></p>`:''}${g.rows.map(r=>{let line='';
+    if(sw){const L=wkLine(sw,r);line=L.t!=null?`<div class="smr ptg"><span>Target</span><span class="t">${tgt(L.t)}</span><span class="small">leave every <b>${soTxt(L.so)}</b></span></div>`:`<div class="smr"><span class="small">${L.so?`Leave every <b>${soTxt(L.so)}</b>`:`Rest ${L.rest} s after each one`}</span></div>`}
+    return `<p class="pset">${wkRowTxt(r)}</p>${r.note?`<p class="pnote">${esc(r.note)}</p>`:''}${line}`}).join('')}</div>`}).join('');
+}
+
+/* ---------- Sets tab ---------- */
+function renderSetLib(app,head){
+  const pool=coach?Object.keys(S.swimmers).sort((a,b)=>swName(a).localeCompare(swName(b))):mySids().filter(id=>S.swimmers[id]);
+  if(!UI.lsid||!pool.includes(UI.lsid))UI.lsid=pool[0]||null;
+  const sw=UI.lsid?{...S.swimmers[UI.lsid],id:UI.lsid}:null;const evs=sw?askEvents(sw):[];
+  if(!UI.lev||!AEVS.includes(UI.lev))UI.lev=evs[0]||'100 FR';
+  const ph=UI.lph||'ready';UI.lsc=UI.lsc||{};
+  const items=ph==='ready'?YREADY:YLIB.filter(p=>p.ph===ph||(ph==='warm'&&p.ph==='cool'));
+  const card=it=>{const open=UI.lopen===it.id;const ev=it.parts?yEvent(it,UI.lev,sw||{}):UI.lev;const sc=UI.lsc[it.id]??.4;const rows=yRowsFor(it,sw||{},ev,sc);
+    const yd=rows.reduce((a,r)=>a+r.n*r.d*(r.rd||1),0);const mins=sw?wkMinutes(sw,{blocks:rows}):null;const src=it.parts?'':it.src==='salo'?'From Salo':'Vision Swim';
+    return `<div class="smc lcard${open?' open':''}" id="l-${it.id}"><button class="lhead" data-lopen="${it.id}" aria-expanded="${open}"><span><b>${esc(it.name)}</b><span class="small">${esc(it.say||it.note||'')}</span></span><span class="small lyd">${yd.toLocaleString()} yd${mins?`<br>~${mins} min`:''}${src?`<br>${src}`:''}</span></button>
+    ${open?`${ev!==UI.lev?`<p class="small">Shown for ${esc(evTxt(ev))}: this set is for ${it.fam==='i'?'IM':'other events'}.</p>`:''}${!it.parts&&!yPieceFits(it,UI.lev)?`<p class="small">Made for ${it.strokes.map(strokeName).join(' or ')}.</p>`:''}
+      ${rowsHTML(rows,sw)}<div class="row pbar"><button class="btn-s" data-lsz="${it.id}" data-v="-1"${sc<=0?' disabled':''}>Shorter</button><button class="btn-s" data-lsz="${it.id}" data-v="1"${sc>=1?' disabled':''}>Longer</button>${sw?`<button class="btn-p" data-ldo="${it.id}">Do this today</button>`:''}</div>`:''}</div>`};
+  app.innerHTML=`${head}
+  ${pool.length>1?(coach?`<label class="small">Times for <select id="lsw">${pool.map(id=>`<option value="${esc(id)}"${id===UI.lsid?' selected':''}>${esc(S.swimmers[id].name||swName(id))}</option>`).join('')}</select></label>`:`<div class="chips">${pool.map(id=>`<button class="chip" data-lsw="${esc(id)}" aria-pressed="${id===UI.lsid}">${esc(swName(id))}</button>`).join('')}</div>`):''}
+  <div class="chips">${[...new Set([UI.lev,...evs.slice(0,5)])].map(e=>`<button class="chip" data-lev="${e}" aria-pressed="${e===UI.lev}">${esc(evTxt(e))}</button>`).join('')}<select id="lev2" aria-label="Another event"><option value="">Another event…</option>${AEVS.map(e=>`<option value="${e}">${evTxt(e)}</option>`).join('')}</select></div>
+  <div class="seg" role="group" aria-label="Kind of set">${[['ready','Ready-made'],['warm','Warm-ups'],['skill','Drills'],['pre','Pre-sets'],['fin','Finishers']].map(([k,l])=>`<button data-lph="${k}" aria-pressed="${ph===k}">${l}</button>`).join('')}</div>
+  <p class="small">${sw?`Times, send-offs and rest are ${esc(swName(UI.lsid))}'s own, from best meet and test times.`:'Sign in with a swimmer on your account to see their times.'} Tap a set to open it.</p>
+  ${items.map(card).join('')}
+  <p class="small">Sets by Coach Yev for Vision Swim. Some build on ideas from David C. Salo's SprintSalo, reworded.</p>`;
+  app.querySelectorAll('[data-lsw]').forEach(b=>b.onclick=()=>{UI.lsid=b.dataset.lsw;UI.lev=null;render()});
+  if($('#lsw'))$('#lsw').onchange=e=>{UI.lsid=e.target.value;UI.lev=null;render()};
+  app.querySelectorAll('[data-lev]').forEach(b=>b.onclick=()=>{UI.lev=b.dataset.lev;render()});
+  $('#lev2').onchange=e=>{if(e.target.value){UI.lev=e.target.value;render()}};
+  app.querySelectorAll('[data-lph]').forEach(b=>b.onclick=()=>{UI.lph=b.dataset.lph;UI.lopen=null;render()});
+  app.querySelectorAll('[data-lopen]').forEach(b=>b.onclick=()=>{const id=b.dataset.lopen;UI.lopen=UI.lopen===id?null:id;render();if(UI.lopen)setTimeout(()=>$('#l-'+id)?.scrollIntoView({block:'start',behavior:'smooth'}),30)});
+  app.querySelectorAll('[data-lsz]').forEach(b=>b.onclick=()=>{const id=b.dataset.lsz;UI.lsc[id]=Math.max(0,Math.min(1,(UI.lsc[id]??.4)+(+b.dataset.v)*.2));const y=window.scrollY;render();window.scrollTo(0,y)});
+  app.querySelectorAll('[data-ldo]').forEach(b=>b.onclick=()=>libSaveWk(b.dataset.ldo,UI.lsid,UI.lev,UI.lsc[b.dataset.ldo]??.4));
+}
+const yItem=id=>YREADY.find(x=>x.id===id)||YLIB.find(x=>x.id===id);
+async function libSaveWk(id,sid,ev0,scale,wid){
+  const it=yItem(id);const sw={...S.swimmers[sid],id:sid};const ev=it.parts?yEvent(it,ev0,sw):ev0;const rows=yRowsFor(it,sw,ev,scale);const old=wid&&S.wk?.[wid];
+  const out={uid:old?old.uid:me,by:window.VS_NAME||window.VS_EMAIL||'',title:it.name+(it.parts?` · ${evTxt(ev)}`:''),date:old?.date||todayStr(),sids:[sid],lib:{id,ev,scale},
+    blocks:rows.map(r=>({t:r.t,n:r.n,d:r.d,st:r.st,ef:r.ef,rp:r.rp||0,so:0,rs:r.rs,rd:r.rd||1,...(r.secs?{secs:r.secs}:{}),note:r.note||''})),done:old?.done||[],ts:Date.now()};
+  const nid=wid||('w-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
+  try{await db.doc('workouts/'+nid).set(out);setTimeout(()=>{UI.tab='prac';UI.ptab2='wk';UI.wk=nid;UI.wsw=null;if(!wid)push();render();try{window.scrollTo(0,0)}catch{}},wid?0:60);toast(wid?(scale>(old.lib?.scale??.4)?'Longer':'Shorter'):'Saved to your workouts')}catch(e){toast('Could not save: '+(e.code||e.message))}
+}
+
+/* ---------- pace clock: full screen, one red hand, sweeps once a minute ---------- */
+const PCK='vs-pace-offset';
+const pcOff=()=>{try{return +localStorage.getItem(PCK)||0}catch{return 0}};
+function paceClock(w,sw){
+  const ticks=Array.from({length:60},(_,i)=>{const a=i*6*Math.PI/180,m=i%5===0;return `<line class="tk${m?' m':''}" x1="${(100+92*Math.sin(a)).toFixed(1)}" y1="${(100-92*Math.cos(a)).toFixed(1)}" x2="${(100+(m?80:86)*Math.sin(a)).toFixed(1)}" y2="${(100-(m?80:86)*Math.cos(a)).toFixed(1)}"/>`}).join('');
+  const nums=[60,10,20,30,40,50].map((n,i)=>{const a=i*60*Math.PI/180;return `<text x="${(100+65*Math.sin(a)).toFixed(1)}" y="${(100-65*Math.cos(a)).toFixed(1)}">${n}</text>`}).join('');
+  const list=w&&sw?wkRows(w).map(r=>{const L=wkLine(sw,r);return `<div class="smr"><span>${+r.rd>1?`<span class="small">${r.rd} rounds:</span> `:''}${wkRowTxt(r)}</span><span class="small">${L.t!=null?`hold <b>${tgt(L.t)}</b> · leave <b>${soTxt(L.so)}</b>`:L.so?`leave <b>${soTxt(L.so)}</b>`:`rest ${L.rest} s`}</span></div>`}).join(''):'';
+  openDlg(`<div class="dlgbar"><button type="button" class="lnk" id="cx">‹ Back</button><b>Pace clock</b><span></span></div>
+  <div class="pclock"><svg viewBox="0 0 200 200" aria-label="Pace clock"><circle class="face" cx="100" cy="100" r="96"/>${ticks}${nums}<line id="pchand" class="hand" x1="100" y1="118" x2="100" y2="14"/><circle class="hub" cx="100" cy="100" r="6"/></svg>
+  <div class="pcdig" id="pcdig">:00</div><div class="row pbar" style="justify-content:center"><button class="btn-p" id="pctop">Set to :60 now</button><button class="btn-s" id="pcreal">Use the real clock</button></div>
+  <p class="small" style="text-align:center">Leave on the top (:60) or whatever send-off the set gives. Tap "Set to :60 now" to start a set right away.</p></div>
+  ${list?`<div class="smc"><div class="smh"><b>${esc(w.title||'Workout')}${sw?' · '+esc(swName(sw.id)):''}</b></div>${list}</div>`:''}`);
+  $('#cx').onclick=closeDlg;
+  let off=pcOff();const save=v=>{off=v;try{localStorage.setItem(PCK,String(v))}catch{}};
+  $('#pctop').onclick=()=>{save(-(Date.now()%60000));toast('Clock set to the top')};$('#pcreal').onclick=()=>{save(0);toast('Showing real seconds')};
+  const run=()=>{const h=$('#pchand');if(!h)return;const s=((((Date.now()+off)%60000)+60000)%60000)/1000;h.setAttribute('transform',`rotate(${(s*6).toFixed(1)} 100 100)`);const dg=$('#pcdig');if(dg)dg.textContent=':'+String(Math.floor(s)).padStart(2,'0');requestAnimationFrame(run)};
+  requestAnimationFrame(run);
+}
+
+/* ---------- progress log: what got done, times swum, effort, what's next ---------- */
+const LCHG=[['fewer','Fewer reps'],['rest','More rest'],['slower','Slower send-off'],['stroke','Changed stroke'],['gear','Added fins or paddles'],['left','Stopped early'],['hurt','Something hurt']];
+const LNEXT=[['speed','Top speed'],['pace','Holding pace'],['endurance','Endurance'],['kick','Kick'],['pull','Pull'],['walls','Turns and walls'],['technique','Stroke technique'],['im','IM transitions']];
+const wkLogs=(sid,wid)=>Object.entries(S.plog||{}).map(([id,x])=>({id,...x})).filter(x=>x.kind==='wk'&&(!sid||x.sid===sid)&&(!wid||x.wid===wid)).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.ts||0)-(a.ts||0));
+const tList=s=>String(s||'').split(/[\s,;]+/).map(x=>sec(x)).filter(v=>v!=null&&v>5);
+function logForm(w,sid){
+  const sw={...S.swimmers[sid],id:sid};const rows=wkRows(w);
+  const grp=[];rows.forEach((r,i)=>{const last=grp[grp.length-1];if(last&&(last.t||'')===(r.t||''))last.idx.push(i);else grp.push({t:r.t,idx:[i]})});
+  const L={date:todayStr(),st:grp.map(()=>'done'),times:{},effort:0,fb:'',chg:[],next:[],note:''};
+  const ch=(k,list,multi)=>`<div class="chips">${list.map(x=>`<button type="button" class="chip" data-lg="${k}" data-v="${x[0]}" aria-pressed="${multi?L[k].includes(x[0]):String(L[k])===String(x[0])}">${esc(x[1])}</button>`).join('')}</div>`;
+  const draw=()=>{const y=$('#dlg').open?$('#dlg').scrollTop:0;
+    openDlg(`<div class="dlgbar"><button type="button" class="lnk" id="cx">‹ Back</button><b>Log ${esc(swName(sid))}'s swim</b><button class="btn-p" id="lsave">Save</button></div>
+    <label class="small">Date <input type="date" id="ldate" value="${esc(L.date)}" max="${todayStr()}"></label>
+    ${grp.map((g,k)=>`<div class="aq"><b>${esc(g.t||'Set')}</b><div class="seg">${[['done','All'],['part','Some'],['skip','None']].map(([v,l])=>`<button type="button" data-lst="${k}" data-v="${v}" aria-pressed="${L.st[k]===v}">${l}</button>`).join('')}</div>
+      ${L.st[k]!=='skip'?g.idx.map(i=>{const r=rows[i];const x=wkLine(sw,r);return x.t!=null&&effOf(r.ef)[2]!=null&&r.ef!=='E'?`<label class="small ltimes">${wkRowTxt(r)} · target ${tgt(x.t)}<input data-lt="${i}" value="${esc(L.times[i]||'')}" placeholder="Times swum, like ${tgt(x.t)} ${tgt(x.t+.4)}" inputmode="decimal"></label>`:''}).join(''):''}</div>`).join('')}
+    <div class="aq"><b>How hard was it? 1 easy, 10 everything</b>${ch('effort',[1,2,3,4,5,6,7,8,9,10].map(n=>[n,n]))}</div>
+    <div class="aq"><b>How did it go?</b>${ch('fb',ALAST.filter(x=>x[0]!=='first'))}</div>
+    <div class="aq"><b>Changed anything? (optional)</b>${ch('chg',LCHG,1)}</div>
+    <div class="aq"><b>Work on next (optional)</b>${ch('next',LNEXT,1)}</div>
+    <label class="small">Note for the coach (optional)<textarea id="lnote" rows="2">${esc(L.note)}</textarea></label>
+    <button class="btn-p" id="lsave2" style="width:100%;min-height:48px;margin:10px 0">Save</button>`);
+    $('#dlg').scrollTop=y;$('#cx').onclick=closeDlg;
+    const keep=()=>{L.date=$('#ldate').value||L.date;L.note=$('#lnote').value;document.querySelectorAll('[data-lt]').forEach(i=>L.times[i.dataset.lt]=i.value)};
+    document.querySelectorAll('[data-lst]').forEach(b=>b.onclick=()=>{keep();L.st[+b.dataset.lst]=b.dataset.v;draw()});
+    document.querySelectorAll('[data-lg]').forEach(b=>b.onclick=()=>{keep();const k=b.dataset.lg,v=k==='effort'?+b.dataset.v:b.dataset.v;if(Array.isArray(L[k])){const i=L[k].indexOf(v);i<0?L[k].push(v):L[k].splice(i,1)}else L[k]=v;draw()});
+    $('#lsave').onclick=$('#lsave2').onclick=async()=>{keep();if(!L.effort)return toast('Pick how hard it was, 1 to 10');if(!L.fb)return toast('Pick how it went');if(L.date>todayStr())return toast('That date is in the future');
+      const yd=r=>r.n*(r.d||0)*(r.rd||1);let plan=0,did=0;const parts=grp.map((g,k)=>{const y=g.idx.reduce((a,i)=>a+yd(rows[i]),0);plan+=y;did+=y*({done:1,part:.5,skip:0}[L.st[k]]);return {t:g.t||'',status:L.st[k],yds:y}});
+      const times=[];Object.entries(L.times).forEach(([i,v])=>{const ts=tList(v);if(!ts.length)return;const r=rows[+i];const x=wkLine(sw,r);times.push({row:wkRowTxt(r).replace(/<[^>]+>/g,''),target:x.t!=null?Math.round(x.t*10)/10:null,times:ts.map(t=>Math.round(t*100)/100)})});
+      const doc={kind:'wk',wid:w.id,sid,date:L.date,title:w.title||'Workout',parts,times,effort:L.effort,fb:L.fb,chg:L.chg,next:L.next,note:L.note.trim().slice(0,500),yds:Math.round(did),plan,ts:Date.now(),by:window.VS_EMAIL||''};
+      try{await db.doc(`plog/wk~${w.id}~${sid}~${L.date}`).set(doc);closeDlg();toast('Logged. Nice work!')}catch(e){toast('Could not save: '+(e.code||e.message))}};
+  };
+  draw();
+}
+/* four weeks of logged swims for one swimmer */
+function progressHTML(sid){
+  const logs=wkLogs(sid);const since=new Date();since.setDate(since.getDate()-27);const s0=ymd(since);const rec=logs.filter(l=>l.date>=s0);
+  const yd=rec.reduce((a,l)=>a+(l.yds||0),0);const pc=rec.filter(l=>l.plan).map(l=>l.yds/l.plan*100);const ef=rec.map(l=>l.effort).filter(Boolean);
+  const wk=[3,2,1,0].map(k=>{const b=new Date();b.setDate(b.getDate()-7*k);const a=new Date(b);a.setDate(a.getDate()-6);const A=ymd(a),B=ymd(b);const L=logs.filter(l=>l.date>=A&&l.date<=B);return {l:k?dmd(A):'This week',n:L.length,y:L.reduce((s,l)=>s+(l.yds||0),0)}});const mx=Math.max(1,...wk.map(x=>x.y));
+  const line=l=>{const held=(l.times||[]).filter(t=>t.target).map(t=>{const h=t.times.filter(v=>v<=t.target+.5).length;return `${esc(t.row)}: held ${h} of ${t.times.length} at ${tgt(t.target)}`});
+    return `<div class="smr plg"><span><b>${esc(dmd(l.date))}</b> ${esc(l.title||'')}<br><span class="small">${(l.yds||0).toLocaleString()} yd${l.plan?` · ${Math.round(l.yds/l.plan*100)}% of the plan`:''} · effort ${l.effort}/10 · ${esc((ALAST.find(x=>x[0]===l.fb)||['',''])[1].toLowerCase())}${(l.chg||[]).length?` · changed: ${esc(l.chg.map(c=>(LCHG.find(x=>x[0]===c)||[0,c])[1].toLowerCase()).join(', '))}`:''}${(l.next||[]).length?` · next: ${esc(l.next.map(c=>(LNEXT.find(x=>x[0]===c)||[0,c])[1].toLowerCase()).join(', '))}`:''}${held.length?'<br>'+held.join('<br>'):''}${l.note?`<br>“${esc(l.note)}”`:''}</span></span></div>`};
+  return `<div class="smc"><div class="smh"><b>${esc(swName(sid))}'s progress</b><span class="small">last 4 weeks</span></div>
+  <div class="pfacts"><div><b>${rec.length}</b><span>swims</span></div><div><b>${yd.toLocaleString()}</b><span>yards</span></div><div><b>${pc.length?Math.round(pc.reduce((a,b)=>a+b,0)/pc.length)+'%':'–'}</b><span>of plan done</span></div><div><b>${ef.length?(ef.reduce((a,b)=>a+b,0)/ef.length).toFixed(1):'–'}</b><span>avg effort</span></div></div>
+  ${yd?wk.map(x=>`<div class="pwk"><span class="small">${esc(x.l)}</span><span class="pbar2"><i style="width:${Math.round(x.y/mx*100)}%"></i></span><span class="small">${x.n} · ${x.y.toLocaleString()} yd</span></div>`).join(''):''}
+  ${logs.slice(0,6).map(line).join('')||'<p class="small">No swims logged yet. Open a workout and tap "Log it" when you finish.</p>'}</div>`;
 }
 
 /* ---------- workout editor ---------- */
@@ -1100,7 +1349,7 @@ function wkForm(w){
     if($('#wdel'))$('#wdel').onclick=async()=>{if(!confirm('Delete this workout?'))return;try{await db.doc('workouts/'+id).delete();closeDlg();UI.wk=null;render();toast('Workout deleted')}catch(e){toast('Could not delete: '+(e.code||e.message))}};
     f.onsubmit=async ev=>{ev.preventDefault();read();if(!D.sids.length)return toast('Pick a swimmer');
       const out={uid:id?(S.wk[id].uid||me):me,by:window.VS_NAME||window.VS_EMAIL||'',title:D.title||'Workout',date:D.date,sids:D.sids,
-        blocks:D.blocks.map(r=>({t:r.t,n:r.n,d:r.d,st:r.st,ef:r.ef,rp:r.rp||0,so:r.so||0,...(r.rs!=null?{rs:r.rs}:{}),note:r.note||''})),done:id?(S.wk[id].done||[]):[],...(id&&S.wk[id].ask?{ask:S.wk[id].ask,step:S.wk[id].step||0,fb:S.wk[id].fb||{}}:{}),ts:Date.now()};
+        blocks:D.blocks.map(r=>({t:r.t,n:r.n,d:+r.secs?0:r.d,st:r.st,ef:r.ef,rp:r.rp||0,so:r.so||0,...(r.rs!=null?{rs:r.rs}:{}),...(+r.rd>1?{rd:+r.rd}:{}),...(+r.secs?{secs:+r.secs}:{}),note:r.note||''})),done:id?(S.wk[id].done||[]):[],...(id&&S.wk[id].lib?{lib:S.wk[id].lib}:{}),...(id&&S.wk[id].ask?{ask:S.wk[id].ask,step:S.wk[id].step||0,fb:S.wk[id].fb||{}}:{}),ts:Date.now()};
       const wid=id||('w-'+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
       try{await db.doc('workouts/'+wid).set(out);closeDlg();setTimeout(()=>{UI.tab='prac';UI.ptab2='wk';UI.wk=wid;UI.wsw=null;if(!id)push();render();try{window.scrollTo(0,0)}catch{}},420);toast('Workout saved')}catch(e){toast('Could not save: '+(e.code||e.message))}};
   };
@@ -1112,7 +1361,7 @@ function printWk(w,ids){
   let el=$('#prsheet');if(!el){el=document.createElement('div');el.id='prsheet';document.body.appendChild(el)}
   el.innerHTML=`<h2>${esc(w.title||'Workout')}</h2><p>${sws.map(s=>esc(swName(s.id))).join(', ')}${w.date?' · '+esc(pDay(w.date)):''} · ${wkYards(w).toLocaleString()} yards</p>
   <table><tr><th>Set</th>${sws.map(s=>`<th>${esc(swName(s.id))}</th>`).join('')}</tr>
-  ${rows.map(r=>`<tr><td><b>${esc(r.t||'')}</b><br>${r.n>1?r.n+' × ':''}${r.d} ${strokeName(r.st)} · ${effOf(r.ef)[1]}${r.note?'<br><small>'+esc(r.note)+'</small>':''}</td>${sws.map(s=>{const L=wkLine(s,r);return `<td>${L.t!=null?tgt(L.t)+'<br><small>leave '+soTxt(L.so)+'</small>':L.so?'leave '+soTxt(L.so):'rest '+L.rest+' s'}</td>`}).join('')}</tr>`).join('')}</table>
+  ${rows.map(r=>`<tr><td><b>${esc(r.t||'')}</b>${+r.rd>1?' ('+r.rd+' rounds)':''}<br>${r.n>1?r.n+' × ':''}${+r.secs?r.secs+' s':r.d} ${strokeName(r.st)} · ${effOf(r.ef)[1]}${r.note?'<br><small>'+esc(r.note)+'</small>':''}</td>${sws.map(s=>{const L=wkLine(s,r);return `<td>${L.t!=null?tgt(L.t)+'<br><small>leave '+soTxt(L.so)+'</small>':L.so?'leave '+soTxt(L.so):'rest '+L.rest+' s'}</td>`}).join('')}</tr>`).join('')}</table>
   <p><small>Targets come from best meet times (a push start adds ${PUSH} s), adjusted for effort.</small></p>`;
   document.body.classList.add('printing');const done=()=>{document.body.classList.remove('printing');window.removeEventListener('afterprint',done)};window.addEventListener('afterprint',done);
   setTimeout(()=>{try{window.print()}catch{}setTimeout(done,1500)},50);
@@ -1123,8 +1372,8 @@ function renderTraining(app){
   if(UI.prac&&S.prac?.[UI.prac]){UI.ptab2='team';renderTeamPractice(app,'');return}
   if(UI.wk&&S.wk?.[UI.wk]){renderWorkouts(app,'');return}
   const t=UI.ptab2||(coach?'team':'wk');
-  const head=`<div class="bar"><h2>Training</h2></div><div class="seg" role="group" aria-label="Which workouts"><button data-pt2="wk" aria-pressed="${t==='wk'}">${coach?'Home workouts':'My workouts'}</button><button data-pt2="team" aria-pressed="${t==='team'}">Team practice</button></div>`;
-  if(t==='team')renderTeamPractice(app,head);else renderWorkouts(app,head);
+  const head=`<div class="bar"><h2>Training</h2></div><div class="seg" role="group" aria-label="Which workouts"><button data-pt2="wk" aria-pressed="${t==='wk'}">${coach?'Home workouts':'My workouts'}</button><button data-pt2="lib" aria-pressed="${t==='lib'}">Sets</button><button data-pt2="team" aria-pressed="${t==='team'}">Team practice</button></div>`;
+  if(t==='team')renderTeamPractice(app,head);else if(t==='lib')renderSetLib(app,head);else renderWorkouts(app,head);
   app.querySelectorAll('[data-pt2]').forEach(b=>b.onclick=()=>{UI.ptab2=b.dataset.pt2;render()});
 }
 
@@ -2157,7 +2406,7 @@ let raf=0;const later=()=>{cancelAnimationFrame(raf);raf=requestAnimationFrame((
   const sub=(col,fn)=>db.collection(col).onSnapshot(s=>{clearTimeout(timer);RAW[col]=s.docs.map(x=>[x.id,x.data()]);fn(s);later();if(col==='meets'||col==='entries'||col==='swimmers')archivePast()},e=>{clearTimeout(timer);toast('Data error: '+e.code)});
   const toMap=s=>Object.fromEntries(s.docs.map(x=>[x.id,{...x.data(),id:x.id}]));
   sub('meets',s=>S.meets=toMap(s));sub('swimmers',s=>S.swimmers=toMap(s));sub('entries',s=>S.entries=toMap(s));
-  sub('timing',s=>S.timing=toMap(s));sub('cutsets',s=>S.cuts=toMap(s));sub('messages',s=>S.msgs=s.docs.map(x=>({...x.data(),id:x.id})));sub('chats',s=>S.chats=toMap(s));sub('records',s=>S.records=toMap(s));sub('results',s=>S.results=toMap(s));sub('calendar',s=>S.cal=toMap(s));sub('practices',s=>S.prac=toMap(s));sub('library',s=>S.lib=toMap(s));sub('plog',s=>{S.plog=toMap(s);setTimeout(()=>{if(UI.tab==='prac'&&UI.prac&&!document.activeElement?.matches?.('[data-plog]'))render()},60)});sub('workouts',s=>S.wk=toMap(s));sub('profiles',s=>S.prof=toMap(s));sub('news',s=>S.news=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>b.ts-a.ts));sub('dms',s=>{S.msgs2=s.docs.map(x=>x.data());if(DMID&&$('#dlg').open)renderDM()});
+  sub('timing',s=>S.timing=toMap(s));sub('cutsets',s=>S.cuts=toMap(s));sub('messages',s=>S.msgs=s.docs.map(x=>({...x.data(),id:x.id})));sub('chats',s=>S.chats=toMap(s));sub('records',s=>S.records=toMap(s));sub('results',s=>S.results=toMap(s));sub('calendar',s=>S.cal=toMap(s));sub('practices',s=>S.prac=toMap(s));sub('library',s=>S.lib=toMap(s));sub('plog',s=>{S.plog=toMap(s);setTimeout(()=>{if(UI.tab==='prac'&&!$('#dlg')?.open&&!document.activeElement?.matches?.('[data-plog]'))render()},60)});sub('workouts',s=>S.wk=toMap(s));sub('profiles',s=>S.prof=toMap(s));sub('news',s=>S.news=s.docs.map(x=>({...x.data(),id:x.id})).sort((a,b)=>b.ts-a.ts));sub('dms',s=>{S.msgs2=s.docs.map(x=>x.data());if(DMID&&$('#dlg').open)renderDM()});
   $('#dlg').addEventListener('close',()=>{DMID=null;if(dlgState){popped=false;try{history.back()}catch{dlgState=false}}});
   render();
 })();
