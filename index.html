@@ -96,7 +96,7 @@ nav.tabs button[disabled]{opacity:.45;cursor:default}
 .runr .runrow{font-size:20px;font-weight:600;margin:6px 0 2px}.runr .rcnt{margin:0 0 4px}.rbig{font-size:min(30vw,140px);font-weight:700;text-align:center;font-variant-numeric:tabular-nums;line-height:1;margin:8px 0 0}.rbig.soon{color:#e5484d}.rbig.paused{opacity:.45}.rlab{text-align:center;margin:2px 0 6px;color:var(--mute)}
 .rclk{display:flex;align-items:center;justify-content:center;gap:10px}.rclk svg{width:84px;height:84px}.rclk .face{fill:var(--card,#fff);stroke:var(--line)}.rclk .tk{stroke:var(--mute);stroke-width:2}.rclk .hand{stroke:#e5484d;stroke-width:2.5;stroke-linecap:round}.rclk .hub{fill:#e5484d}
 .rbtns{display:flex;gap:8px;margin:8px 0}.rbtns button{flex:1;min-height:52px;font-size:16px}.rnx{border-top:1px solid var(--line);padding-top:8px}.rdone{text-align:center;padding:30px 0 10px}.rdone b{font-size:28px}
-.padds{flex-wrap:wrap;gap:6px}.padds button{flex:1 1 40%}.tlibs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tlibs .smc{margin:6px 0}.lacts{flex-wrap:wrap;gap:6px}.lacts button{flex:1 1 45%}.lsec{font-size:15px;margin:14px 0 4px}
+.padds{flex-wrap:wrap;gap:6px}.padds button{flex:1 1 40%}.tlibs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tlibs .smc{margin:6px 0}.lacts{flex-wrap:wrap;gap:6px}.lfilt{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.lfilt #lq{grid-column:1/-1}.lfor{display:flex;gap:8px;padding:0 12px 4px}.lfor label{flex:1;display:grid;gap:2px}.ltag{font-weight:600;color:var(--water)}.lacts button{flex:1 1 45%}.lsec{font-size:15px;margin:14px 0 4px}
 .pmiss{color:#d9534f;font-size:12px}.lcard{padding:0}.lhead{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;padding:12px 14px;color:inherit}.lhead>span:first-child{display:flex;flex-direction:column;gap:2px}.lhead b{font-size:17px}.lyd{text-align:right;white-space:nowrap}.lcard.open{outline:2px solid var(--water)}.lcard .smc{margin:6px 10px}.lcard .pbar{padding:0 10px 12px}.rounds{margin:4px 0}.pclock{display:grid;justify-items:center;gap:6px}.pclock svg{width:min(86vw,420px);height:auto}.pclock .face{fill:var(--card,#fff);stroke:var(--ink);stroke-width:3}.pclock .tk{stroke:var(--ink);stroke-width:1.5}.pclock .tk.m{stroke-width:4}.pclock text{fill:var(--ink);font:700 18px 'Barlow Condensed',sans-serif;text-anchor:middle;dominant-baseline:central}.pclock .hand{stroke:#d03b3b;stroke-width:5;stroke-linecap:round}.pclock .hub{fill:#d03b3b}.pcdig{font:700 44px 'Barlow Condensed',sans-serif}.pfacts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.pfacts div{display:flex;flex-direction:column;align-items:center}.pfacts b{font:700 22px 'Barlow Condensed',sans-serif}.pfacts span{font-size:12px;opacity:.75}.pwk{display:grid;grid-template-columns:78px 1fr 110px;gap:8px;align-items:center;margin:3px 0}.pbar2{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.pbar2 i{display:block;height:100%;background:var(--water)}.ltimes{display:grid;gap:4px;margin:6px 0}.plg{align-items:flex-start}.bigpick{display:grid;gap:2px;width:100%;text-align:left;border:0;border-radius:14px;background:var(--water);color:#fff;padding:14px 16px;margin:10px 0}.bigpick b{font-size:20px}.bigpick span{font-size:14px;opacity:.9}.aq{border-top:1px solid var(--line);padding:10px 0 4px}.aq>b{display:block;font-size:16px}.achips{margin:8px 0}.achips .chip .small{opacity:.8}.aq select{width:100%}.plhit{color:#1e8a4c;font-weight:700}.plmiss{color:#c88a00;font-weight:700}.plin{width:68px;text-align:center}.wkh{margin:14px 2px 4px;font-weight:700;font-size:13px;color:var(--muted,#667)}.ptight{color:#c88a00;font-size:12px}.soon{color:var(--water)}
 .pblk{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:10px 0;display:grid;gap:6px;min-width:0}
 .pbh{display:flex;gap:6px;align-items:center}.pbh input[data-f=t]{flex:1;min-width:0}.pbh input[data-f=min]{width:64px}
@@ -1245,59 +1245,68 @@ const lkOf=t=>['warm','pre','main','cool'][Math.max(0,phOf(t)===-1?2:phOf(t))];
 /* a coach-saved block or practice as rows for one swimmer: send-offs left on Auto so each swimmer gets their own */
 const blocksToRows=bl=>[].concat(...(bl||[]).map(b=>(b.sets||[]).map(x=>({t:b.t||'Set',n:+x.n||1,d:+x.d||50,st:x.st||'FR',ef:x.ef||'A',rp:x.rp||0,so:0,note:x.note||b.note||''}))));
 const newPrac=(blocks,base,title)=>({v:2,date:todayStr(),site:'VNSO',start:'19:00',end:'20:30',title:title||'',bring:'',groups:PGROUPS.slice(),base:base||'Silver 2',gv:{},blocks:JSON.parse(JSON.stringify(blocks))});
+/* ---------- libraries: one list with search, filter and sort; each workout picks who it's for ---------- */
+const LTYPE=[['','All workouts'],['y','Ready-made'],['tpl','Saved'],['prac','Group workouts'],['wk','Individual workouts']];
+const LSORT=[['new','Newest first'],['az','A to Z'],['short','Shortest'],['long','Longest']];
 function renderSetLib(app,head,k){
-  k=k||'s';const pool=coach?Object.keys(S.swimmers).sort((a,b)=>swName(a).localeCompare(swName(b))):mySids().filter(id=>S.swimmers[id]);
-  if(!UI.lsid||!pool.includes(UI.lsid))UI.lsid=pool[0]||null;
-  const sw=UI.lsid?{...S.swimmers[UI.lsid],id:UI.lsid}:null;const evs=sw?askEvents(sw):[];
-  if(!UI.lev||!AEVS.includes(UI.lev))UI.lev=evs[0]||'100 FR';
-  if(!LKIND.some(x=>x[0]===UI.lph))UI.lph='main';const ph=UI.lph;UI.lsc=UI.lsc||{};
-  const items=k==='w'?YREADY:ph==='warm'?YLIB.filter(p=>p.ph==='warm'):ph==='pre'?YLIB.filter(p=>p.ph==='pre'||p.ph==='skill'):ph==='cool'?YLIB.filter(p=>p.ph==='cool'):[...YMAIN,...YLIB.filter(p=>p.ph==='fin')];
-  const saved=coach?(k==='w'?libList('practice'):libList('block').filter(x=>lkOf(x.name)===ph||lkOf((x.blocks||[])[0]?.t)===ph)):[];
+  k=k||'s';UI.lfor=UI.lfor||{};UI.lev2=UI.lev2||{};UI.lsc=UI.lsc||{};
   const kids=coach?[]:mySids().filter(id=>S.swimmers[id]);
-  const acts=(kd,id)=>`<button class="btn-p" data-lrun="${kd}|${esc(id)}">▶ Run</button>${coach?`<button class="btn-s" data-lsg="${kd}|${esc(id)}">Send to group workout</button>`:''}${coach||kids.length?`<button class="btn-s" data-lsi="${kd}|${esc(id)}">${coach?'Send to individual workout':'Make it my workout'}</button>`:''}`;
-  const card=it=>{const open=UI.lopen===it.id;const ev=it.parts?yEvent(it,UI.lev,sw||{}):UI.lev;const sc=UI.lsc[it.id]??.4;const rows=yRowsFor(it,sw||{},ev,sc);
-    const yd=rows.reduce((a,r)=>a+r.n*r.d*(r.rd||1),0);const mins=sw?wkMinutes(sw,{blocks:rows}):null;const src=it.parts?'':it.src==='salo'?'From Salo':it.src==='mix'?'VS + Salo':'Vision Swim';
-    return `<div class="smc lcard${open?' open':''}" id="l-${it.id}"><button class="lhead" data-lopen="${it.id}" aria-expanded="${open}"><span><b>${esc(it.name)}</b><span class="small">${esc(it.say||it.note||'')}</span></span><span class="small lyd">${yd.toLocaleString()} yd${mins?`<br>~${mins} min`:''}${src?`<br>${src}`:''}</span></button>
-    ${open?`${ev!==UI.lev?`<p class="small">Shown for ${esc(evTxt(ev))}: this set is for ${it.fam==='i'?'IM':'other events'}.</p>`:''}${!it.parts&&!yPieceFits(it,UI.lev)?`<p class="small">Made for ${it.strokes.map(strokeName).join(' or ')}.</p>`:''}
-      ${rowsHTML(rows,sw)}<div class="row pbar"><button class="btn-s" data-lsz="${it.id}" data-v="-1"${sc<=0?' disabled':''}>Shorter</button><button class="btn-s" data-lsz="${it.id}" data-v="1"${sc>=1?' disabled':''}>Longer</button></div><div class="row pbar lacts">${acts('y',it.id)}</div>`:''}</div>`};
-  const scard=x=>{const open=UI.lopen===x.id;const yd=(x.blocks||[]).reduce((a,b)=>a+blkYards(b),0);
-    return `<div class="smc lcard${open?' open':''}" id="l-${esc(x.id)}"><button class="lhead" data-lopen="${esc(x.id)}" aria-expanded="${open}"><span><b>${esc(x.name)}</b><span class="small">Saved by you · written for ${esc(x.base||'')}</span></span><span class="small lyd">${yd.toLocaleString()} yd</span></button>
-    ${open?`${(x.blocks||[]).map(b=>`<div class="smc"><div class="smh"><b>${esc(b.t||'Set')}</b></div>${(b.sets||[]).map(z=>`<p class="pset">${setLine(z)}</p>`).join('')}</div>`).join('')}
-      <div class="row pbar lacts">${acts('tpl',x.id)}<button class="btn-s" data-ldel="${esc(x.id)}">Delete</button></div>`:''}</div>`};
-  /* every posted group workout and individual workout, so any of them can be run or sent on */
-  const by=(a,b)=>(b.ts||0)-(a.ts||0);
-  const pracs=k==='w'?pracList().filter(pracForMe).sort((a,b)=>a.date<b.date?1:-1).slice(0,25):[];
-  const wks=k==='w'?(coach?wkList().filter(x=>x.uid===me):wkList().filter(x=>x.uid===me||(x.sids||[]).some(id=>kids.includes(id)))).sort(by).slice(0,25):[];
-  const pcard=p=>{const lid='p:'+p.id;const open=UI.lopen===lid;const base=(p.groups||[]).includes(p.base)?p.base:(p.groups||[])[0]||p.base;
-    return `<div class="smc lcard${open?' open':''}" id="l-${esc(lid)}"><button class="lhead" data-lopen="${esc(lid)}" aria-expanded="${open}"><span><b>${esc(p.title||(p.site||'')+' practice')}</b><span class="small">${esc(pDay(p.date))} · ${(p.groups||[]).map(esc).join(', ')}</span></span><span class="small lyd">${pYards(p,base).toLocaleString()} yd<br>${esc(base)}</span></button>
-    ${open?`${gBlocks(p,base).map((b,i)=>`<div class="smc"><div class="smh"><b>${esc(p.blocks[i]?.t||'Set')}</b></div>${(b.sets||[]).map(z=>`<p class="pset">${setLine(z)}</p>`).join('')}</div>`).join('')}<div class="row pbar lacts">${acts('prac',p.id)}</div>`:''}</div>`};
-  const wcard=w=>{const lid='w:'+w.id;const open=UI.lopen===lid;const ws=(w.sids||[]).find(id=>S.swimmers[id]);const wsw=ws?{...S.swimmers[ws],id:ws}:null;
-    return `<div class="smc lcard${open?' open':''}" id="l-${esc(lid)}"><button class="lhead" data-lopen="${esc(lid)}" aria-expanded="${open}"><span><b>${esc(w.title||'Workout')}</b><span class="small">${(w.sids||[]).map(swName).map(esc).join(', ')}${w.date?' · '+esc(pDay(w.date)):''}</span></span><span class="small lyd">${wkYards(w).toLocaleString()} yd</span></button>
-    ${open?`${rowsHTML(wkRows(w),wsw)}<div class="row pbar lacts">${acts('wk',w.id)}</div>`:''}</div>`};
+  const pool=coach?Object.keys(S.swimmers).sort((a,b)=>swName(a).localeCompare(swName(b))):kids;
+  if(UI.lfs&&!pool.includes(UI.lfs))UI.lfs='';
+  const fsw=UI.lfs||'';const fgrp=fsw?grpOf(S.swimmers[fsw]):'';
+  if(!LKIND.some(x=>x[0]===UI.lph))UI.lph='main';const ph=UI.lph;
+  const yds=rows=>rows.reduce((a,r)=>a+(+r.n||1)*(+r.d||0)*(+r.rd||1),0);
+  const E=[];
+  const yIt=k==='w'?YREADY:ph==='warm'?YLIB.filter(p=>p.ph==='warm'):ph==='pre'?YLIB.filter(p=>p.ph==='pre'||p.ph==='skill'):ph==='cool'?YLIB.filter(p=>p.ph==='cool'):[...YMAIN,...YLIB.filter(p=>p.ph==='fin')];
+  yIt.forEach(it=>E.push({lid:it.id,kind:'y',id:it.id,name:it.name,say:it.say||it.note||'',tag:it.parts?'Ready-made':it.src==='salo'?'From Salo':it.src==='mix'?'VS + Salo':'Vision Swim',t:0,yd:yds(yRowsFor(it,{},'100 FR',UI.lsc[it.id]??.4))}));
+  if(coach)(k==='w'?libList('practice'):libList('block').filter(x=>lkOf(x.name)===ph||lkOf((x.blocks||[])[0]?.t)===ph)).forEach(x=>E.push({lid:'t:'+x.id,kind:'tpl',id:x.id,name:x.name,say:'Written for '+(x.base||''),tag:'Saved',t:x.ts||1,yd:(x.blocks||[]).reduce((a,b)=>a+blkYards(b),0)}));
+  if(k==='w'){
+    pracList().filter(pracForMe).forEach(p=>{const base=(p.groups||[]).includes(p.base)?p.base:(p.groups||[])[0]||p.base;E.push({lid:'p:'+p.id,kind:'prac',id:p.id,name:p.title||(p.site||'')+' practice',say:pDay(p.date)+' · '+(p.groups||[]).join(', '),tag:'Group',t:pd(p.date).getTime()+(p.ts||0)/1e6,yd:pYards(p,base),groups:p.groups||[],base})});
+    wkList().filter(x=>coach||x.uid===me||(x.sids||[]).some(id=>kids.includes(id))).forEach(w=>E.push({lid:'w:'+w.id,kind:'wk',id:w.id,name:w.title||'Workout',say:(w.sids||[]).map(swName).join(', ')+(w.date?' · '+pDay(w.date):''),tag:'Individual',t:w.ts||1,yd:wkYards(w),sids:w.sids||[]}))}
+  const q=(UI.lq||'').trim().toLowerCase();const ft=k==='w'?(UI.lft||''):'';
+  let L=E.filter(e=>(!ft||e.kind===ft)&&(!q||(e.name+' '+e.say).toLowerCase().includes(q))&&(!fsw||(e.kind==='wk'?e.sids.includes(fsw):e.kind==='prac'?e.groups.includes(fgrp):true)));
+  const so=UI.lso||'new';
+  L=L.map((e,i)=>({e,i})).sort((x,y)=>so==='az'?x.e.name.localeCompare(y.e.name):so==='short'?x.e.yd-y.e.yd:so==='long'?y.e.yd-x.e.yd:(y.e.t-x.e.t)||(x.i-y.i)).map(x=>x.e);
+  const total=L.length;L=L.slice(0,60);
+  /* who a workout is for: a group, or one swimmer */
+  const grpOpts=e=>coach?PGROUPS:e.kind==='prac'?e.groups.filter(g=>PGROUPS.includes(g)):[];
+  const pickOf=e=>{const v=UI.lfor[e.lid];const ok=x=>x&&(x.startsWith('g:')?grpOpts(e).includes(x.slice(2)):pool.includes(x.slice(2)));if(ok(v))return v;
+    if(fsw)return 's:'+fsw;if(e.kind==='wk'){const s0=e.sids.find(i=>pool.includes(i));if(s0)return 's:'+s0}
+    if(kids.length)return 's:'+kids[0];if(e.kind==='prac')return 'g:'+e.base;return 'g:Silver 2'};
+  const evOf=(e,pick)=>{const v=UI.lev2[e.lid];if(v&&AEVS.includes(v))return v;const sid=pick.startsWith('s:')?pick.slice(2):'';return (sid&&askEvents({...S.swimmers[sid],id:sid})[0])||'100 FR'};
+  const card=e=>{const open=UI.lopen===e.lid;let body='';
+    if(open){const pick=pickOf(e);const ev=evOf(e,pick);const sc=UI.lsc[e.id]??.4;const o={ev,sc,pick};const go=grpOpts(e);
+      body=`<div class="lfor"><label class="small">For<select data-lfor="${esc(e.lid)}">${go.length?`<optgroup label="Groups">${go.map(g=>`<option value="g:${esc(g)}"${pick==='g:'+g?' selected':''}>${esc(g)}</option>`).join('')}</optgroup>`:''}<optgroup label="Swimmers">${pool.map(id=>`<option value="s:${esc(id)}"${pick==='s:'+id?' selected':''}>${esc(coach?(S.swimmers[id].name||swName(id)):swName(id))}</option>`).join('')}</optgroup></select></label>
+        ${e.kind==='y'?`<label class="small">Event<select data-lev="${esc(e.lid)}">${AEVS.map(x=>`<option value="${x}"${x===ev?' selected':''}>${evTxt(x)}</option>`).join('')}</select></label>`:''}</div>
+        ${libShow(e.kind,e.id,pick,o)}
+        ${e.kind==='y'?`<div class="row pbar"><button class="btn-s" data-lsz="${e.id}" data-v="-1"${sc<=0?' disabled':''}>Shorter</button><button class="btn-s" data-lsz="${e.id}" data-v="1"${sc>=1?' disabled':''}>Longer</button></div>`:''}
+        <div class="row pbar lacts"><button class="btn-p" data-lrun="${esc(e.lid)}">▶ Run</button>${coach?`<button class="btn-s" data-lsg="${esc(e.lid)}">Send to group workout</button>`:''}${coach||kids.length?`<button class="btn-s" data-lsi="${esc(e.lid)}">${coach?'Send to individual workout':'Make it my workout'}</button>`:''}${e.kind==='tpl'?`<button class="btn-s" data-ldel="${esc(e.id)}">Delete</button>`:''}</div>`}
+    return `<div class="smc lcard${open?' open':''}" id="l-${esc(e.lid)}"><button class="lhead" data-lopen="${esc(e.lid)}" aria-expanded="${open}"><span><b>${esc(e.name)}</b><span class="small">${esc(e.say)}</span></span><span class="small lyd">${e.yd.toLocaleString()} yd<br><span class="ltag">${esc(e.tag)}</span></span></button>${body}</div>`};
   app.innerHTML=`${head}
   ${k==='s'?`<div class="seg" role="group" aria-label="Kind of set">${LKIND.map(([v,l])=>`<button data-lph="${v}" aria-pressed="${ph===v}">${l}</button>`).join('')}</div>`:''}
-  ${saved.length?`<h3 class="lsec">Saved by you</h3>${saved.map(scard).join('')}${k==='w'?'':'<h3 class="lsec">From the library</h3>'}`:coach?`<p class="small">${k==='w'?'Save any group workout with "☆ Save as template" in the editor and it shows up here.':'Save a set with ☆ in the group workout editor and it shows up here.'}</p>`:''}
-  ${pool.length>1?(coach?`<label class="small">Times for <select id="lsw">${pool.map(id=>`<option value="${esc(id)}"${id===UI.lsid?' selected':''}>${esc(S.swimmers[id].name||swName(id))}</option>`).join('')}</select></label>`:`<div class="chips">${pool.map(id=>`<button class="chip" data-lsw="${esc(id)}" aria-pressed="${id===UI.lsid}">${esc(swName(id))}</button>`).join('')}</div>`):''}
-  <div class="chips">${[...new Set([UI.lev,...evs.slice(0,5)])].map(e=>`<button class="chip" data-lev="${e}" aria-pressed="${e===UI.lev}">${esc(evTxt(e))}</button>`).join('')}<select id="lev2" aria-label="Another event"><option value="">Another event…</option>${AEVS.map(e=>`<option value="${e}">${evTxt(e)}</option>`).join('')}</select></div>
-  <p class="small">${sw?`Times, send-offs and rest are ${esc(swName(UI.lsid))}'s own, from best meet and test times.`:'Sign in with a swimmer on your account to see their times.'} Tap one to open it.</p>
-  ${k==='w'?'<h3 class="lsec">Ready-made workouts</h3>':''}${items.map(card).join('')}
-  ${pracs.length?`<h3 class="lsec">Group workouts</h3>${pracs.map(pcard).join('')}`:''}
-  ${wks.length?`<h3 class="lsec">Individual workouts</h3>${wks.map(wcard).join('')}`:''}
-  <p class="small">Run any workout with the send-off countdown. Sent to a group, it's re-paced for each group; sent to swimmers, every rep gets that swimmer's own target and send-off.</p>
+  <div class="lfilt"><input id="lq" type="search" placeholder="Search ${k==='w'?'workouts':'sets'}" value="${esc(UI.lq||'')}" aria-label="Search">
+    ${k==='w'?`<select id="lft" aria-label="Kind of workout">${LTYPE.filter(x=>coach||x[0]!=='tpl').map(([v,l])=>`<option value="${v}"${(UI.lft||'')===v?' selected':''}>${l}</option>`).join('')}</select>`:''}
+    ${pool.length>1||(coach&&pool.length)?`<select id="lfs" aria-label="Swimmer"><option value="">${coach?'Any swimmer':'Both swimmers'}</option>${pool.map(id=>`<option value="${esc(id)}"${fsw===id?' selected':''}>${esc(coach?(S.swimmers[id].name||swName(id)):swName(id))}</option>`).join('')}</select>`:''}
+    <select id="lso" aria-label="Sort">${LSORT.map(([v,l])=>`<option value="${v}"${so===v?' selected':''}>${l}</option>`).join('')}</select></div>
+  ${L.map(card).join('')||'<div class="empty">Nothing matches. Clear the search or change the filter.</div>'}
+  ${total>L.length?`<p class="small">Showing ${L.length} of ${total}. Search or filter to find the rest.</p>`:''}
+  <p class="small">Open any one and pick who it's for. Times and send-offs change to fit that group or swimmer, and Run, Send to group workout and Send to individual workout use that pick.</p>
   <p class="small">Sets by Coach Yev for Vision Swim. Some build on ideas from David C. Salo's SprintSalo, reworded.</p>`;
-  app.querySelectorAll('[data-lsw]').forEach(b=>b.onclick=()=>{UI.lsid=b.dataset.lsw;UI.lev=null;render()});
-  if($('#lsw'))$('#lsw').onchange=e=>{UI.lsid=e.target.value;UI.lev=null;render()};
-  app.querySelectorAll('[data-lev]').forEach(b=>b.onclick=()=>{UI.lev=b.dataset.lev;render()});
-  $('#lev2').onchange=e=>{if(e.target.value){UI.lev=e.target.value;render()}};
+  const keepY=fn=>{const y=window.scrollY;fn();render();window.scrollTo(0,y)};
+  const lq=$('#lq');lq.oninput=()=>{UI.lq=lq.value;clearTimeout(UI.lqt);UI.lqt=setTimeout(()=>{const p=lq.selectionStart;render();const n=$('#lq');if(n){n.focus();try{n.setSelectionRange(p,p)}catch{}}},250)};
+  if($('#lft'))$('#lft').onchange=e=>{UI.lft=e.target.value;UI.lopen=null;render()};
+  if($('#lfs'))$('#lfs').onchange=e=>{UI.lfs=e.target.value;UI.lfor={};UI.lev2={};render()};
+  $('#lso').onchange=e=>{UI.lso=e.target.value;render()};
   app.querySelectorAll('[data-lph]').forEach(b=>b.onclick=()=>{UI.lph=b.dataset.lph;UI.lopen=null;render()});
   app.querySelectorAll('[data-lopen]').forEach(b=>b.onclick=()=>{const id=b.dataset.lopen;UI.lopen=UI.lopen===id?null:id;render();if(UI.lopen)setTimeout(()=>document.getElementById('l-'+id)?.scrollIntoView({block:'start',behavior:'smooth'}),30)});
-  app.querySelectorAll('[data-lsz]').forEach(b=>b.onclick=()=>{const id=b.dataset.lsz;UI.lsc[id]=Math.max(0,Math.min(1,(UI.lsc[id]??.4)+(+b.dataset.v)*.2));const y=window.scrollY;render();window.scrollTo(0,y)});
-  const kid=x=>{const i=x.indexOf('|');return [x.slice(0,i),x.slice(i+1)]};
-  app.querySelectorAll('[data-lrun]').forEach(b=>b.onclick=()=>libRun(...kid(b.dataset.lrun)));
-  app.querySelectorAll('[data-lsg]').forEach(b=>b.onclick=()=>libToGroup(...kid(b.dataset.lsg)));
-  app.querySelectorAll('[data-lsi]').forEach(b=>b.onclick=()=>libToInd(...kid(b.dataset.lsi)));
-  const lx=id=>S.lib?.[id]?{id,...S.lib[id]}:null;
-  app.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=async()=>{const x=lx(b.dataset.ldel);if(!x||!confirm(`Delete "${x.name}" from the library?`))return;try{await db.doc('library/'+x.id).delete();delete S.lib[x.id];UI.lopen=null;render()}catch(e){toast('Could not delete: '+(e.code||e.message))}});
+  app.querySelectorAll('[data-lfor]').forEach(x=>x.onchange=()=>keepY(()=>{UI.lfor[x.dataset.lfor]=x.value;delete UI.lev2[x.dataset.lfor]}));
+  app.querySelectorAll('[data-lev]').forEach(x=>x.onchange=()=>keepY(()=>{UI.lev2[x.dataset.lev]=x.value}));
+  app.querySelectorAll('[data-lsz]').forEach(b=>b.onclick=()=>keepY(()=>{const id=b.dataset.lsz;UI.lsc[id]=Math.max(0,Math.min(1,(UI.lsc[id]??.4)+(+b.dataset.v)*.2))}));
+  const ctx=lid=>{const e=E.find(x=>x.lid===lid);if(!e)return null;const pick=pickOf(e);return [e.kind,e.id,{pick,ev:evOf(e,pick),sc:UI.lsc[e.id]??.4}]};
+  app.querySelectorAll('[data-lrun]').forEach(b=>b.onclick=()=>{const c=ctx(b.dataset.lrun);c&&libRun(...c)});
+  app.querySelectorAll('[data-lsg]').forEach(b=>b.onclick=()=>{const c=ctx(b.dataset.lsg);c&&libToGroup(...c)});
+  app.querySelectorAll('[data-lsi]').forEach(b=>b.onclick=()=>{const c=ctx(b.dataset.lsi);c&&libToInd(...c)});
+  app.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=async()=>{const x=S.lib?.[b.dataset.ldel];if(!x||!confirm(`Delete "${x.name}" from the library?`))return;try{await db.doc('library/'+b.dataset.ldel).delete();delete S.lib[b.dataset.ldel];UI.lopen=null;render()}catch(e){toast('Could not delete: '+(e.code||e.message))}});
 }
 /* any library workout as a group practice (re-paced per group) or as rows for one swimmer (Auto send-offs = their own targets) */
 function rowsToBlocks(rows,base){const gp=grpPace(base);return wkGroups(rows).map(g=>{const rs=g.ix.map(i=>rows[i]);const rd=+rs[0].rd||1;
@@ -1305,32 +1314,40 @@ function rowsToBlocks(rows,base){const gp=grpPace(base);return wkGroups(rows).ma
     return {n:+r.n||1,d,st:r.st||'FR',ef:r.ef||'A',rp:r.rp||0,so:+r.so||up5(t+(r.rs??WREST[r.ef]??10)),note:r.note||''}});
   if(rd>1)sets=sets.length===1?[{...sets[0],n:sets[0].n*rd}]:[].concat(...Array.from({length:rd},()=>sets.map(x=>({...x}))));
   return {t:g.t||'Set',note:'',sets}})}
-function libAsPrac(kind,id){const B='Silver 2';
+function libAsPrac(kind,id,o){o=o||{};const B='Silver 2';const ev=o.ev||'100 FR',sc=o.sc??.4;
   if(kind==='tpl'){const x=S.lib?.[id];return x&&{title:x.name,base:x.base||B,blocks:x.blocks||[],groups:PGROUPS.slice(),gv:{},lk:x.kind}}
   if(kind==='prac'){const p=S.prac?.[id]&&pNorm({id,...S.prac[id]});return p&&{id,title:p.title||(p.site||'')+' practice',base:p.base,blocks:p.blocks,groups:(p.groups||[]).filter(g=>PGROUPS.includes(g)),gv:p.gv||{},site:p.site,start:p.start,end:p.end,bring:p.bring}}
   if(kind==='wk'){const w=S.wk?.[id];return w&&{title:w.title||'Workout',base:B,blocks:rowsToBlocks(wkRows(w),B),groups:PGROUPS.slice(),gv:{}}}
-  if(kind==='y'){const it=yItem(id);return it&&{title:it.name,base:B,blocks:rowsToBlocks(yRowsFor(it,{},it.parts?yEvent(it,UI.lev||'100 FR',{}):UI.lev||'100 FR',UI.lsc?.[id]??.4),B),groups:PGROUPS.slice(),gv:{}}}
+  if(kind==='y'){const it=yItem(id);return it&&{title:it.name,base:B,blocks:rowsToBlocks(yRowsFor(it,{},it.parts?yEvent(it,ev,{}):ev,sc),B),groups:PGROUPS.slice(),gv:{}}}
   return null}
-function libAsRows(kind,id,sid){const sw=sid&&S.swimmers[sid]?{...S.swimmers[sid],id:sid}:{};
-  if(kind==='y'){const it=yItem(id);const ev=it.parts?yEvent(it,UI.lev||'100 FR',sw):UI.lev||'100 FR';return yRowsFor(it,sw,ev,UI.lsc?.[id]??.4).map(r=>({t:r.t,n:r.n,d:r.d,st:r.st,ef:r.ef,rp:r.rp||0,so:0,rs:r.rs,rd:r.rd||1,...(r.secs?{secs:r.secs}:{}),note:r.note||''}))}
+function libAsRows(kind,id,sid,o){o=o||{};const sw=sid&&S.swimmers[sid]?{...S.swimmers[sid],id:sid}:{};const ev0=o.ev||'100 FR',sc=o.sc??.4;
+  if(kind==='y'){const it=yItem(id);const ev=it.parts?yEvent(it,ev0,sw):ev0;return yRowsFor(it,sw,ev,sc).map(r=>({t:r.t,n:r.n,d:r.d,st:r.st,ef:r.ef,rp:r.rp||0,so:0,rs:r.rs,rd:r.rd||1,...(r.secs?{secs:r.secs}:{}),note:r.note||''}))}
   if(kind==='wk')return JSON.parse(JSON.stringify(wkRows(S.wk[id]||{})));
-  const P=libAsPrac(kind,id);return P?blocksToRows(P.blocks):[]}
-function libRun(kind,id){const P=libAsPrac(kind,id);if(!P)return;const kids=coach?[]:mySids().filter(i=>S.swimmers[i]);
-  const sids=kind==='wk'?(S.wk[id].sids||[]).filter(i=>S.swimmers[i]&&(coach||kids.includes(i))):coach?(UI.lsid&&S.swimmers[UI.lsid]?[UI.lsid]:[]):kids;
-  const groups=P.groups.length?P.groups:PGROUPS.slice();
-  const picks=[...(coach||!sids.length?groups.map(g=>['g:'+g,g]):[]),...sids.map(i=>['s:'+i,swName(i)])];
-  const pick=sids.length&&(!coach||kind==='wk')?'s:'+sids[0]:'g:'+(groups.includes(P.base)?P.base:groups[0]);
+  const P=libAsPrac(kind,id,o);return P?blocksToRows(P.blocks):[]}
+/* the group a practice-type workout runs at for a swimmer */
+const libGrp=(P,sid)=>{const gr=grpOf(S.swimmers[sid]);return gr&&PGROUPS.includes(gr)?gr:P.base};
+function libShow(kind,id,pick,o){const P=libAsPrac(kind,id,o);if(!P)return '';
+  if(pick.startsWith('s:')){const sid=pick.slice(2);const sw={...S.swimmers[sid],id:sid};
+    if(kind==='prac'){const g=libGrp(P,sid);const gb=gBlocks(P,g);return rowsHTML([].concat(...gb.map((b,i)=>(b.sets||[]).map(x=>({...x,t:P.blocks[i]?.t||'Set'})))),sw)+`<p class="small">${esc(g)} send-offs, with ${esc(swName(sid))}'s own targets.</p>`}
+    return rowsHTML(libAsRows(kind,id,sid,o),sw)}
+  const g=pick.slice(2);return gBlocks(P,g).map((b,i)=>`<div class="smc"><div class="smh"><b>${esc(P.blocks[i]?.t||'Set')}</b><span class="small">${minTxt(blkSecs(b))}</span></div>${(b.sets||[]).map(z=>`<p class="pset">${setLine(z)}</p>`).join('')}</div>`).join('')+`<p class="small">Reps and send-offs set for ${esc(g)}.</p>`}
+function libRun(kind,id,o){o=o||{};const P=libAsPrac(kind,id,o);if(!P)return;const kids=coach?[]:mySids().filter(i=>S.swimmers[i]);
+  const pick=o.pick||'g:'+P.base;const picks=[[pick,pick.startsWith('s:')?swName(pick.slice(2)):pick.slice(2)]];
   runStart({title:P.title,picks,pick,build:k=>{if(k.startsWith('s:')){const sid=k.slice(2);const sw={...S.swimmers[sid],id:sid};
-    if(kind==='prac'){const gr=grpOf(sw);return runPracBlocks(P,groups.includes(gr)?gr:P.base,sw)}
-    return runWkBlocks({blocks:libAsRows(kind,id,sid)},sw)}
+    if(kind==='prac')return runPracBlocks(P,libGrp(P,sid),sw);
+    return runWkBlocks({blocks:libAsRows(kind,id,sid,o)},sw)}
     return runPracBlocks(P,k.slice(2),null)}})}
-function libToGroup(kind,id){const P=libAsPrac(kind,id);if(!P||!coach)return;
-  if(P.lk==='block'){const bl=defBlocks();const nb=JSON.parse(JSON.stringify(P.blocks));const k2=Math.max(0,phOf(nb[0]?.t));const at=bl.findIndex(z=>phOf(z.t)===k2);if(at>=0)bl.splice(at,1,...nb);else bl.splice(phAt(bl.map(z=>z.t),k2),0,...nb);pracForm(newPrac(bl,P.base,''));return}
-  const np=newPrac(P.blocks,P.base,P.title);if(kind==='prac'){np.groups=P.groups.slice();['site','start','end','bring'].forEach(f=>{if(P[f])np[f]=P[f]})}pracForm(np)}
-function libToInd(kind,id){const P=libAsPrac(kind,id);if(!P)return;const kids=mySids().filter(i=>S.swimmers[i]);
-  if(!coach&&kind==='y'&&UI.lsid){libSaveWk(id,UI.lsid,UI.lev,UI.lsc?.[id]??.4);return}
-  const sid=coach?UI.lsid:(UI.lsid&&kids.includes(UI.lsid)?UI.lsid:kids[0]);
-  wkForm({title:P.title,blocks:libAsRows(kind,id,sid),sids:coach?(kind==='wk'?(S.wk[id].sids||[]).slice():sid?[sid]:[]):sid?[sid]:[]})}
+function libToGroup(kind,id,o){o=o||{};const P=libAsPrac(kind,id,o);if(!P||!coach)return;
+  const g=o.pick?.startsWith('g:')?o.pick.slice(2):o.pick?.startsWith('s:')?libGrp(P,o.pick.slice(2)):P.base;
+  if(P.lk==='block'){const bl=reBase(defBlocks(),'Silver 2',g);const nb=reBase(P.blocks,P.base,g);const k2=Math.max(0,phOf(nb[0]?.t));const at=bl.findIndex(z=>phOf(z.t)===k2);if(at>=0)bl.splice(at,1,...nb);else bl.splice(phAt(bl.map(z=>z.t),k2),0,...nb);const np=newPrac(bl,g,'');np.groups=[g];pracForm(np);return}
+  const np=newPrac(reBase(P.blocks,P.base,g),g,P.title);np.groups=kind==='prac'&&P.groups.includes(g)?P.groups.slice():[g];
+  if(kind==='prac')['site','start','end','bring'].forEach(f=>{if(P[f])np[f]=P[f]});pracForm(np)}
+function libToInd(kind,id,o){o=o||{};const P=libAsPrac(kind,id,o);if(!P)return;const kids=mySids().filter(i=>S.swimmers[i]);
+  const pick=o.pick||'';let sids=[];
+  if(pick.startsWith('s:'))sids=[pick.slice(2)];else if(coach&&pick.startsWith('g:'))sids=Object.keys(S.swimmers).filter(i=>grpOf(S.swimmers[i])===pick.slice(2));
+  if(!coach)sids=sids.filter(i=>kids.includes(i));if(!coach&&!sids.length&&kids[0])sids=[kids[0]];
+  if(!coach&&kind==='y'&&sids[0]){libSaveWk(id,sids[0],o.ev,o.sc??.4);return}
+  wkForm({title:P.title,blocks:libAsRows(kind,id,sids[0]||null,o),sids})}
 const yItem=id=>YREADY.find(x=>x.id===id)||YLIB.find(x=>x.id===id)||YMAIN.find(x=>x.id===id);
 async function libSaveWk(id,sid,ev0,scale,wid){
   const it=yItem(id);const sw={...S.swimmers[sid],id:sid};const ev=it.parts?yEvent(it,ev0,sw):ev0;const rows=yRowsFor(it,sw,ev,scale);const old=wid&&S.wk?.[wid];
@@ -1560,7 +1577,7 @@ function renderTraining(app){
   if(UI.tlib){renderSetLib(app,navbar(UI.tlib==='w'?'Workout library':'Set library',UI.tlib==='w'?'Whole workouts, ready to use':'Warm-ups, pre-sets, main sets and cool-downs'),UI.tlib);$('#nback').onclick=navBack;return}
   const tabs=coach?[['team','Group workouts'],['wk','Individual workouts']]:[['wk','My workouts'],['coach','From my coach'],['team','Team workout']];
   if(!tabs.some(x=>x[0]===UI.ptab2))UI.ptab2=tabs[0][0];const t=UI.ptab2;
-  const libs=coach||t==='wk'?`<div class="row tlibs"><button class="smr wtpl smc" data-tlib="w"><span><b>Workout library</b><br><span class="small">${coach?'Saved practices and 12 ready-made workouts':'12 ready-made workouts'}</span></span><span class="chev">›</span></button><button class="smr wtpl smc" data-tlib="s"><span><b>Set library</b><br><span class="small">Warm-ups, pre-sets, main sets, cool-downs</span></span><span class="chev">›</span></button></div>`:'';
+  const libs=coach||t==='wk'?`<div class="row tlibs"><button class="smr wtpl smc" data-tlib="w"><span><b>Workout library</b><br><span class="small">${coach?'Every workout: ready-made, saved, group and individual':'Ready-made, team and your own workouts'}</span></span><span class="chev">›</span></button><button class="smr wtpl smc" data-tlib="s"><span><b>Set library</b><br><span class="small">Warm-ups, pre-sets, main sets, cool-downs</span></span><span class="chev">›</span></button></div>`:'';
   const head=`<div class="bar"><h2>Training</h2></div><div class="seg" role="group" aria-label="Which workouts">${tabs.map(([k,l])=>`<button data-pt2="${k}" aria-pressed="${t===k}">${l}</button>`).join('')}</div>${libs}`;
   if(t==='team')renderTeamPractice(app,head);else renderWorkouts(app,head,t);
   app.querySelectorAll('[data-pt2]').forEach(b=>b.onclick=()=>{UI.ptab2=b.dataset.pt2;render()});
