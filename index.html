@@ -667,10 +667,10 @@ function renderTeamPractice(app,head){
   const card=p=>{const d=Math.round((pd(p.date)-pd(t))/864e5);const when=d===0?'Today':d===1?'Tomorrow':'';
     return `<button class="mcard" data-prac="${esc(p.id)}"><span class="mdate">${ico('swim')} ${esc(pDay(p.date))}${p.start?' · '+esc(clock(hm(p.start))):''}${when?` · <b class="soon">${when}</b>`:''}</span><b>${esc(p.title||p.site+' practice')}</b><span class="small">${esc(p.site||'')} · ${(p.groups||[]).map(esc).join(', ')}</span></button>`};
   let wk='';const upH=up.map(p=>{const w=weekOf(p.date);const h=w!==wk?`<div class="wkh">Week of ${esc(dmd(w))}</div>`:'';wk=w;return h+card(p)}).join('');
-  app.innerHTML=`${head}${coach?`<div class="tgrid"><button class="btn-p" id="pnew">+ New group workout</button><button class="btn-s" id="pweek">Plan a week</button></div>`:''}
+  app.innerHTML=`${head}${coach?`<div class="tgrid"><button class="btn-p" id="pnew">+ New group workout</button><button class="btn-s" id="pask">Build a set</button><button class="btn-s" id="pweek">Plan a week</button></div>`:''}
   ${upH||`<div class="empty">${coach?'No group workouts posted yet. Tap + New group workout to write tonight\'s set.':'No practice posted yet. Your coach will add the set here.'}</div>`}
   ${past.length?`<details class="arch"><summary class="small">Past practices (${past.length})</summary>${past.slice(0,30).map(card).join('')}</details>`:''}`;
-  if(coach){$('#pnew').onclick=()=>pracForm(null);$('#pweek').onclick=weekForm}
+  if(coach){$('#pnew').onclick=()=>pracForm(null);$('#pweek').onclick=weekForm;$('#pask').onclick=()=>askForm({mode:'g'})}
   app.querySelectorAll('[data-prac]').forEach(b=>b.onclick=()=>{UI.prac=b.dataset.prac;UI.pg=null;push();render();try{window.scrollTo(0,0)}catch{}});
 }
 
@@ -1050,7 +1050,7 @@ function askLast(sid){const l=wkLogs(sid).find(x=>S.wk?.[x.wid]?.ask);if(l){cons
 function askBuild(sw,a,fix){
   const [ds,st0]=a.ev.split(' ');const D=+ds;const im=st0==='IM';
   let s=st0;if(a.feel==='arms'&&s==='FL')s='FR';if(a.feel==='legs'&&s==='BR')s='FR';
-  const prev=askLast(sw.id);const same=prev&&prev.w.ask?.ev===a.ev;
+  const prev=sw.id?askLast(sw.id):null;const same=prev&&prev.w.ask?.ev===a.ev;
   const step=fix!=null?fix:Math.max(-2,Math.min(6,(same?prev.step:0)+({easy:same?2:1,right:same?1:0,hard:-1,first:0}[a.last]??0)));
   const restF=Math.max(.5,(1-.12*step)*({fresh:.9,tired:1.3,arms:1.25,legs:1.2}[a.feel]||1));
   const volF=(1+.1*step)*({tired:.8,arms:.8,legs:.85}[a.feel]||1);
@@ -1070,7 +1070,7 @@ function askBuild(sw,a,fix){
   const open=[row('Pre-set',50,kick.st,'A',15,kick.note||'Fast kick, take a stroke into each wall')];
   const close=gap==='speed'||a.feel==='arms'?[row('Finish',25,a.feel==='arms'?'KK':s,a.feel==='arms'?'A':'T',20,a.feel==='arms'?'Easy kick to finish':'Hold your best stroke at speed')]:[row('Finish',25,s,'S',35,'Fast off the top, carry it to the wall')];
   const practice=a.time[0]==='p';const T=+a.time.slice(1)*60;
-  const per=r=>{const L=wkLine(sw,{...r,n:1});if(L.so)return L.so;const fr=repBase(sw,50,'FR');const p50=fr?fr.s:45;const f={KK:1.7,DR:1.45,CH:1.3}[r.st]||1.3;return (r.d/50)*p50*f+(L.rest||10)};
+  const per=r=>{const L=wkLine(sw,{...r,n:1});if(L.so)return L.so;const fr=sw.id?repBase(sw,50,'FR'):null;const p50=a.p50||(fr?fr.s:45);const f={KK:1.7,DR:1.45,CH:1.3}[r.st]||1.3;return (r.d/50)*p50*f+(L.rest||10)};
   const fill=(rows,secs,lo,hi)=>{const one=rows.reduce((x,r)=>x+per(r),0);const n=Math.max(lo,Math.min(hi,Math.round(secs*volF/one)));rows.forEach(r=>{r.n=r.d>=200?Math.max(1,Math.round(n/2)):n})};
   let out;
   if(practice){
@@ -1090,28 +1090,39 @@ function askBuild(sw,a,fix){
 function askForm(pre){
   const pool=coach?Object.keys(S.swimmers).sort((a,b)=>swName(a).localeCompare(swName(b))):mySids().filter(id=>S.swimmers[id]);
   if(!pool.length)return toast(coach?'No swimmers on the roster yet':'Your login is not linked to a swimmer yet');
-  const A={sid:pre?.sid&&pool.includes(pre.sid)?pre.sid:pool[0],ev:pre?.ev||'',gap:pre?.gap||'auto',feel:pre?.feel||'ok',last:pre?.last||'',time:pre?.time||'s25'};
-  const sync=()=>{const sw={...S.swimmers[A.sid],id:A.sid};const evs=askEvents(sw);if(!A.ev||!AEVS.includes(A.ev))A.ev=evs[0]||'100 FR';
+  const A={sid:pre?.sid&&pool.includes(pre.sid)?pre.sid:pool[0],ev:pre?.ev||'',gap:pre?.gap||'auto',feel:pre?.feel||'ok',last:pre?.last||'',time:pre?.time||'s25',mode:coach&&pre?.mode==='g'?'g':'s',groups:pre?.groups||['Silver 2']};
+  const GEVS=['50 FR','100 FR','200 FR','500 FR','100 BK','100 BR','100 FL','200 IM'];
+  const sync=()=>{if(A.mode==='g'){if(!A.ev||!AEVS.includes(A.ev))A.ev='100 FR';if(!A.last)A.last='right';return {id:'',name:'Group'}}
+    const sw={...S.swimmers[A.sid],id:A.sid};const evs=askEvents(sw);if(!A.ev||!AEVS.includes(A.ev))A.ev=evs[0]||'100 FR';
     if(!A.last){const l=askLast(A.sid);A.last=l?.fb||(l?'right':'first');const nx=(l?.next||[]).find(x=>['speed','pace','endurance','walls','technique'].includes(x));if(nx&&!A._g){A.gap=nx;A._g=1}}return sw};
   const ch=(k,list,sub)=>`<div class="chips achips" role="radiogroup">${list.map(x=>`<button type="button" class="chip" data-a="${k}" data-v="${esc(x[0])}" aria-pressed="${A[k]===x[0]}">${esc(x[1])}${sub&&x[2]?`<span class="small"> · ${esc(x[2])}</span>`:''}</button>`).join('')}</div>`;
-  const draw=()=>{const sw=sync();const evs=askEvents(sw);const g=askGuess(sw,A.ev);const im=A.ev.endsWith('IM');const l=askLast(A.sid);
+  const draw=()=>{const sw=sync();const G=A.mode==='g';const evs=G?GEVS:askEvents(sw);const g=askGuess(sw,A.ev);const im=A.ev.endsWith('IM');const l=G?null:askLast(A.sid);
+    const who=G?(A.groups.join(', ')||'the group'):swName(A.sid);
     const quick=[...new Set([A.ev,...evs.slice(0,5)])];
     openDlg(`<div class="dlgbar"><button type="button" class="lnk" id="cx">‹ Back</button><b>Build a set</b><button class="btn-p" id="abuild">Build it</button></div>
-    ${pool.length>1?`<div class="aq"><b>Who's swimming?</b>${coach&&pool.length>8?`<select id="asw">${pool.map(id=>`<option value="${esc(id)}"${id===A.sid?' selected':''}>${esc(S.swimmers[id].name||swName(id))}</option>`).join('')}</select>`:ch('sid',pool.map(id=>[id,swName(id)]))}</div>`:`<p class="small">For ${esc(swName(A.sid))}</p>`}
-    <div class="aq"><b>1. Which event?</b>${ch('ev',quick.map(e=>[e,evTxt(e)+(bestOf(sw,e)?' · '+fmt(bestOf(sw,e).s):'')]))}
+    ${coach?`<div class="aq"><b>Who's it for?</b><div class="tgrid"><button type="button" class="${G?'btn-p':'btn-s'}" data-amode="g" aria-pressed="${G}">A group</button><button type="button" class="${G?'btn-s':'btn-p'}" data-amode="s" aria-pressed="${!G}">A swimmer</button></div></div>`:''}
+    ${G?`<div class="aq"><b>Which group or groups?</b><div class="chips">${PGROUPS.map(x=>`<button type="button" class="chip" data-agrp="${esc(x)}" aria-pressed="${A.groups.includes(x)}">${esc(x)}</button>`).join('')}</div><p class="small">It's written for ${esc(A.groups[0]||'the first group')} and made for the rest at their own speed. You'll see it in the group editor before it's saved.</p></div>`:
+    pool.length>1?`<div class="aq"><b>Who's swimming?</b>${coach&&pool.length>8?`<select id="asw">${pool.map(id=>`<option value="${esc(id)}"${id===A.sid?' selected':''}>${esc(S.swimmers[id].name||swName(id))}</option>`).join('')}</select>`:ch('sid',pool.map(id=>[id,swName(id)]))}</div>`:`<p class="small">For ${esc(swName(A.sid))}</p>`}
+    <div class="aq"><b>1. Which event?</b>${ch('ev',quick.map(e=>[e,evTxt(e)+(!G&&bestOf(sw,e)?' · '+fmt(bestOf(sw,e).s):'')]))}
       <select id="aev" aria-label="Another event"><option value="">Another event…</option>${AEVS.filter(e=>!quick.includes(e)).map(e=>`<option value="${e}">${evTxt(e)}</option>`).join('')}</select></div>
-    <div class="aq"><b>2. ${im?'Which part of the IM needs the most work?':'Where does the race get away?'}</b>${ch('gap',[['auto','Not sure: go by my times'],...(im?AGAP_IM:AGAP)])}<p class="small">${esc(g.why)}${A.gap==='auto'?'':` Times say: ${esc((im?AGAP_IM:AGAP).find(x=>x[0]===g.g)?.[1]||'')}.`}</p></div>
-    <div class="aq"><b>3. How does your body feel today?</b>${ch('feel',AFEEL,1)}${['arms','legs'].includes(A.feel)?'<p class="small">If anything hurts while swimming, stop and tell your coach.</p>':''}</div>
-    <div class="aq"><b>4. How did your last set go?</b>${ch('last',ALAST,1)}${l?`<p class="small">Last built set: ${esc(l.w.title||'')}, done ${esc(dshort(l.date))}${l.fb?`, you said ${esc(ALAST.find(x=>x[0]===l.fb)[1].toLowerCase())}`:''}.</p>`:''}</div>
-    <div class="aq"><b>5. How much time do you have?</b>${ch('time',ATIME)}<p class="small">A set assumes you're already warm. A practice includes warm-up and cool-down.</p></div>
-    <button class="btn-p" id="abuild2" style="width:100%;min-height:48px;margin:6px 0 12px">Build ${esc(swName(A.sid))}'s ${A.time[0]==='p'?'practice':'set'}</button>`);
+    <div class="aq"><b>2. ${im?'Which part of the IM needs the most work?':'Where does the race get away?'}</b>${ch('gap',[['auto',G?'Not sure: pick for me':'Not sure: go by my times'],...(im?AGAP_IM:AGAP)])}${G?'':`<p class="small">${esc(g.why)}${A.gap==='auto'?'':` Times say: ${esc((im?AGAP_IM:AGAP).find(x=>x[0]===g.g)?.[1]||'')}.`}</p>`}</div>
+    <div class="aq"><b>3. How ${G?'does the group':'does your body'} feel today?</b>${ch('feel',AFEEL,1)}${['arms','legs'].includes(A.feel)?'<p class="small">If anything hurts while swimming, stop and tell your coach.</p>':''}</div>
+    <div class="aq"><b>4. How did ${G?'their':'your'} last set go?</b>${ch('last',ALAST,1)}${l?`<p class="small">Last built set: ${esc(l.w.title||'')}, done ${esc(dshort(l.date))}${l.fb?`, you said ${esc(ALAST.find(x=>x[0]===l.fb)[1].toLowerCase())}`:''}.</p>`:''}</div>
+    <div class="aq"><b>5. How much time ${G?'is there':'do you have'}?</b>${ch('time',ATIME)}<p class="small">A set assumes you're already warm. A practice includes warm-up and cool-down.</p></div>
+    <button class="btn-p" id="abuild2" style="width:100%;min-height:48px;margin:6px 0 12px">Build ${esc(who)}${G?'':"'s"} ${A.time[0]==='p'?'practice':'set'}</button>`);
     $('#cx').onclick=closeDlg;
     document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const k=b.dataset.a;A[k]=b.dataset.v;if(k==='sid'){A.ev='';A.last=''}if(k==='ev')A.gap='auto';const y=$('#dlg').scrollTop;draw();$('#dlg').scrollTop=y});
     const asw=$('#asw');if(asw)asw.onchange=()=>{A.sid=asw.value;A.ev='';A.last='';draw()};
     $('#aev').onchange=e=>{if(!e.target.value)return;A.ev=e.target.value;A.gap='auto';const y=$('#dlg').scrollTop;draw();$('#dlg').scrollTop=y};
-    $('#abuild').onclick=$('#abuild2').onclick=()=>askSave(A,null)};
+    document.querySelectorAll('[data-amode]').forEach(b=>b.onclick=()=>{A.mode=b.dataset.amode;A.ev='';A.last='';A.gap='auto';draw()});
+    document.querySelectorAll('[data-agrp]').forEach(b=>b.onclick=()=>{const x=b.dataset.agrp;A.groups=A.groups.includes(x)?A.groups.filter(y=>y!==x):PGROUPS.filter(y=>y===x||A.groups.includes(y));const y=$('#dlg').scrollTop;draw();$('#dlg').scrollTop=y});
+    $('#abuild').onclick=$('#abuild2').onclick=()=>A.mode==='g'?askGroup(A):askSave(A,null)};
   draw();
 }
+/* build a set for one or more groups: written for the first group's speed, opened in the group editor */
+function askGroup(A){if(!A.groups.length)return toast('Pick a group');const base=A.groups[0];
+  const r=askBuild({id:''},{...A,p50:grpPace(base)/2*1.05},null);const blocks=rowsToBlocks(r.blocks,base);
+  const np=newPrac(blocks,base,r.title);np.groups=A.groups.slice();pracForm(np)}
 async function askSave(A,fix,wid){
   const sw={...S.swimmers[A.sid],id:A.sid};const r=askBuild(sw,A,fix);
   const old=wid&&S.wk?.[wid];
@@ -1369,7 +1380,7 @@ function renderSetLib(app,head,k){
 }
 /* any library workout as a group practice (re-paced per group) or as rows for one swimmer (Auto send-offs = their own targets) */
 function rowsToBlocks(rows,base){const gp=grpPace(base);return wkGroups(rows).map(g=>{const rs=g.ix.map(i=>rows[i]);const rd=+rs[0].rd||1;
-  let sets=rs.map(r=>{const d=+r.secs?Math.max(25,Math.round(+r.secs/(gp/100)/1.3/25)*25):+r.d||50;const t=(d/100)*gp*(RFAC[r.st]||1.1)*(effOf(r.ef)[2]||1.3);
+  let sets=rs.map(r=>{const d=+r.secs?Math.max(25,Math.round(+r.secs/(gp/100)/1.3/25)*25):+r.d||50;const t=(d/100)*gp*(RFAC[r.st]||1.1)*(effOf(r.ef)[2]||1.15);
     return {n:+r.n||1,d,st:r.st||'FR',ef:r.ef||'A',rp:r.rp||0,so:+r.so||up5(t+(r.rs??WREST[r.ef]??10)),note:r.note||''}});
   if(rd>1)sets=sets.length===1?[{...sets[0],n:sets[0].n*rd}]:[].concat(...Array.from({length:rd},()=>sets.map(x=>({...x}))));
   return {t:g.t||'Set',note:'',sets}})}
