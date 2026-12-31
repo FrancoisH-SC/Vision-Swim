@@ -96,7 +96,7 @@ nav.tabs button[disabled]{opacity:.45;cursor:default}
 .runr .runrow{font-size:20px;font-weight:600;margin:6px 0 2px}.runr .rcnt{margin:0 0 4px}.rbig{font-size:min(30vw,140px);font-weight:700;text-align:center;font-variant-numeric:tabular-nums;line-height:1;margin:8px 0 0}.rbig.soon{color:#e5484d}.rbig.paused{opacity:.45}.rlab{text-align:center;margin:2px 0 6px;color:var(--mute)}
 .rclk{display:flex;align-items:center;justify-content:center;gap:10px}.rclk svg{width:84px;height:84px}.rclk .face{fill:var(--card,#fff);stroke:var(--line)}.rclk .tk{stroke:var(--mute);stroke-width:2}.rclk .hand{stroke:#e5484d;stroke-width:2.5;stroke-linecap:round}.rclk .hub{fill:#e5484d}
 .rbtns{display:flex;gap:8px;margin:8px 0}.rbtns button{flex:1;min-height:52px;font-size:16px}.rnx{border-top:1px solid var(--line);padding-top:8px}.rdone{text-align:center;padding:30px 0 10px}.rdone b{font-size:28px}
-.padds{flex-wrap:wrap;gap:6px}.padds button{flex:1 1 40%}.tlibs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tlibs .smc{margin:6px 0}.lsec{font-size:15px;margin:14px 0 4px}
+.padds{flex-wrap:wrap;gap:6px}.padds button{flex:1 1 40%}.tlibs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tlibs .smc{margin:6px 0}.lacts{flex-wrap:wrap;gap:6px}.lacts button{flex:1 1 45%}.lsec{font-size:15px;margin:14px 0 4px}
 .pmiss{color:#d9534f;font-size:12px}.lcard{padding:0}.lhead{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;background:none;border:0;padding:12px 14px;color:inherit}.lhead>span:first-child{display:flex;flex-direction:column;gap:2px}.lhead b{font-size:17px}.lyd{text-align:right;white-space:nowrap}.lcard.open{outline:2px solid var(--water)}.lcard .smc{margin:6px 10px}.lcard .pbar{padding:0 10px 12px}.rounds{margin:4px 0}.pclock{display:grid;justify-items:center;gap:6px}.pclock svg{width:min(86vw,420px);height:auto}.pclock .face{fill:var(--card,#fff);stroke:var(--ink);stroke-width:3}.pclock .tk{stroke:var(--ink);stroke-width:1.5}.pclock .tk.m{stroke-width:4}.pclock text{fill:var(--ink);font:700 18px 'Barlow Condensed',sans-serif;text-anchor:middle;dominant-baseline:central}.pclock .hand{stroke:#d03b3b;stroke-width:5;stroke-linecap:round}.pclock .hub{fill:#d03b3b}.pcdig{font:700 44px 'Barlow Condensed',sans-serif}.pfacts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.pfacts div{display:flex;flex-direction:column;align-items:center}.pfacts b{font:700 22px 'Barlow Condensed',sans-serif}.pfacts span{font-size:12px;opacity:.75}.pwk{display:grid;grid-template-columns:78px 1fr 110px;gap:8px;align-items:center;margin:3px 0}.pbar2{height:10px;border-radius:5px;background:var(--line);overflow:hidden}.pbar2 i{display:block;height:100%;background:var(--water)}.ltimes{display:grid;gap:4px;margin:6px 0}.plg{align-items:flex-start}.bigpick{display:grid;gap:2px;width:100%;text-align:left;border:0;border-radius:14px;background:var(--water);color:#fff;padding:14px 16px;margin:10px 0}.bigpick b{font-size:20px}.bigpick span{font-size:14px;opacity:.9}.aq{border-top:1px solid var(--line);padding:10px 0 4px}.aq>b{display:block;font-size:16px}.achips{margin:8px 0}.achips .chip .small{opacity:.8}.aq select{width:100%}.plhit{color:#1e8a4c;font-weight:700}.plmiss{color:#c88a00;font-weight:700}.plin{width:68px;text-align:center}.wkh{margin:14px 2px 4px;font-weight:700;font-size:13px;color:var(--muted,#667)}.ptight{color:#c88a00;font-size:12px}.soon{color:var(--water)}
 .pblk{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:10px 0;display:grid;gap:6px;min-width:0}
 .pbh{display:flex;gap:6px;align-items:center}.pbh input[data-f=t]{flex:1;min-width:0}.pbh input[data-f=min]{width:64px}
@@ -1253,23 +1253,37 @@ function renderSetLib(app,head,k){
   if(!LKIND.some(x=>x[0]===UI.lph))UI.lph='main';const ph=UI.lph;UI.lsc=UI.lsc||{};
   const items=k==='w'?YREADY:ph==='warm'?YLIB.filter(p=>p.ph==='warm'):ph==='pre'?YLIB.filter(p=>p.ph==='pre'||p.ph==='skill'):ph==='cool'?YLIB.filter(p=>p.ph==='cool'):[...YMAIN,...YLIB.filter(p=>p.ph==='fin')];
   const saved=coach?(k==='w'?libList('practice'):libList('block').filter(x=>lkOf(x.name)===ph||lkOf((x.blocks||[])[0]?.t)===ph)):[];
-  const give=sw?(coach?`Give to ${esc(swName(UI.lsid))}`:'Do this today'):'';
+  const kids=coach?[]:mySids().filter(id=>S.swimmers[id]);
+  const acts=(kd,id)=>`<button class="btn-p" data-lrun="${kd}|${esc(id)}">▶ Run</button>${coach?`<button class="btn-s" data-lsg="${kd}|${esc(id)}">Send to group workout</button>`:''}${coach||kids.length?`<button class="btn-s" data-lsi="${kd}|${esc(id)}">${coach?'Send to individual workout':'Make it my workout'}</button>`:''}`;
   const card=it=>{const open=UI.lopen===it.id;const ev=it.parts?yEvent(it,UI.lev,sw||{}):UI.lev;const sc=UI.lsc[it.id]??.4;const rows=yRowsFor(it,sw||{},ev,sc);
     const yd=rows.reduce((a,r)=>a+r.n*r.d*(r.rd||1),0);const mins=sw?wkMinutes(sw,{blocks:rows}):null;const src=it.parts?'':it.src==='salo'?'From Salo':it.src==='mix'?'VS + Salo':'Vision Swim';
     return `<div class="smc lcard${open?' open':''}" id="l-${it.id}"><button class="lhead" data-lopen="${it.id}" aria-expanded="${open}"><span><b>${esc(it.name)}</b><span class="small">${esc(it.say||it.note||'')}</span></span><span class="small lyd">${yd.toLocaleString()} yd${mins?`<br>~${mins} min`:''}${src?`<br>${src}`:''}</span></button>
     ${open?`${ev!==UI.lev?`<p class="small">Shown for ${esc(evTxt(ev))}: this set is for ${it.fam==='i'?'IM':'other events'}.</p>`:''}${!it.parts&&!yPieceFits(it,UI.lev)?`<p class="small">Made for ${it.strokes.map(strokeName).join(' or ')}.</p>`:''}
-      ${rowsHTML(rows,sw)}<div class="row pbar"><button class="btn-s" data-lsz="${it.id}" data-v="-1"${sc<=0?' disabled':''}>Shorter</button><button class="btn-s" data-lsz="${it.id}" data-v="1"${sc>=1?' disabled':''}>Longer</button>${sw?`<button class="btn-p" data-ldo="${it.id}">${give}</button>`:''}</div>`:''}</div>`};
+      ${rowsHTML(rows,sw)}<div class="row pbar"><button class="btn-s" data-lsz="${it.id}" data-v="-1"${sc<=0?' disabled':''}>Shorter</button><button class="btn-s" data-lsz="${it.id}" data-v="1"${sc>=1?' disabled':''}>Longer</button></div><div class="row pbar lacts">${acts('y',it.id)}</div>`:''}</div>`};
   const scard=x=>{const open=UI.lopen===x.id;const yd=(x.blocks||[]).reduce((a,b)=>a+blkYards(b),0);
     return `<div class="smc lcard${open?' open':''}" id="l-${esc(x.id)}"><button class="lhead" data-lopen="${esc(x.id)}" aria-expanded="${open}"><span><b>${esc(x.name)}</b><span class="small">Saved by you · written for ${esc(x.base||'')}</span></span><span class="small lyd">${yd.toLocaleString()} yd</span></button>
     ${open?`${(x.blocks||[]).map(b=>`<div class="smc"><div class="smh"><b>${esc(b.t||'Set')}</b></div>${(b.sets||[]).map(z=>`<p class="pset">${setLine(z)}</p>`).join('')}</div>`).join('')}
-      <div class="row pbar"><button class="btn-p" data-lgrp="${esc(x.id)}">Use for a group workout</button><button class="btn-s" data-lind="${esc(x.id)}">Use for swimmers</button><button class="btn-s" data-ldel="${esc(x.id)}">Delete</button></div>`:''}</div>`};
+      <div class="row pbar lacts">${acts('tpl',x.id)}<button class="btn-s" data-ldel="${esc(x.id)}">Delete</button></div>`:''}</div>`};
+  /* every posted group workout and individual workout, so any of them can be run or sent on */
+  const by=(a,b)=>(b.ts||0)-(a.ts||0);
+  const pracs=k==='w'?pracList().filter(pracForMe).sort((a,b)=>a.date<b.date?1:-1).slice(0,25):[];
+  const wks=k==='w'?(coach?wkList().filter(x=>x.uid===me):wkList().filter(x=>x.uid===me||(x.sids||[]).some(id=>kids.includes(id)))).sort(by).slice(0,25):[];
+  const pcard=p=>{const lid='p:'+p.id;const open=UI.lopen===lid;const base=(p.groups||[]).includes(p.base)?p.base:(p.groups||[])[0]||p.base;
+    return `<div class="smc lcard${open?' open':''}" id="l-${esc(lid)}"><button class="lhead" data-lopen="${esc(lid)}" aria-expanded="${open}"><span><b>${esc(p.title||(p.site||'')+' practice')}</b><span class="small">${esc(pDay(p.date))} · ${(p.groups||[]).map(esc).join(', ')}</span></span><span class="small lyd">${pYards(p,base).toLocaleString()} yd<br>${esc(base)}</span></button>
+    ${open?`${gBlocks(p,base).map((b,i)=>`<div class="smc"><div class="smh"><b>${esc(p.blocks[i]?.t||'Set')}</b></div>${(b.sets||[]).map(z=>`<p class="pset">${setLine(z)}</p>`).join('')}</div>`).join('')}<div class="row pbar lacts">${acts('prac',p.id)}</div>`:''}</div>`};
+  const wcard=w=>{const lid='w:'+w.id;const open=UI.lopen===lid;const ws=(w.sids||[]).find(id=>S.swimmers[id]);const wsw=ws?{...S.swimmers[ws],id:ws}:null;
+    return `<div class="smc lcard${open?' open':''}" id="l-${esc(lid)}"><button class="lhead" data-lopen="${esc(lid)}" aria-expanded="${open}"><span><b>${esc(w.title||'Workout')}</b><span class="small">${(w.sids||[]).map(swName).map(esc).join(', ')}${w.date?' · '+esc(pDay(w.date)):''}</span></span><span class="small lyd">${wkYards(w).toLocaleString()} yd</span></button>
+    ${open?`${rowsHTML(wkRows(w),wsw)}<div class="row pbar lacts">${acts('wk',w.id)}</div>`:''}</div>`};
   app.innerHTML=`${head}
   ${k==='s'?`<div class="seg" role="group" aria-label="Kind of set">${LKIND.map(([v,l])=>`<button data-lph="${v}" aria-pressed="${ph===v}">${l}</button>`).join('')}</div>`:''}
-  ${saved.length?`<h3 class="lsec">Saved by you</h3>${saved.map(scard).join('')}<h3 class="lsec">${k==='w'?'Ready-made workouts':'From the library'}</h3>`:coach?`<p class="small">${k==='w'?'Save any group workout with "☆ Save as template" in the editor and it shows up here.':'Save a set with ☆ in the group workout editor and it shows up here.'}</p>`:''}
+  ${saved.length?`<h3 class="lsec">Saved by you</h3>${saved.map(scard).join('')}${k==='w'?'':'<h3 class="lsec">From the library</h3>'}`:coach?`<p class="small">${k==='w'?'Save any group workout with "☆ Save as template" in the editor and it shows up here.':'Save a set with ☆ in the group workout editor and it shows up here.'}</p>`:''}
   ${pool.length>1?(coach?`<label class="small">Times for <select id="lsw">${pool.map(id=>`<option value="${esc(id)}"${id===UI.lsid?' selected':''}>${esc(S.swimmers[id].name||swName(id))}</option>`).join('')}</select></label>`:`<div class="chips">${pool.map(id=>`<button class="chip" data-lsw="${esc(id)}" aria-pressed="${id===UI.lsid}">${esc(swName(id))}</button>`).join('')}</div>`):''}
   <div class="chips">${[...new Set([UI.lev,...evs.slice(0,5)])].map(e=>`<button class="chip" data-lev="${e}" aria-pressed="${e===UI.lev}">${esc(evTxt(e))}</button>`).join('')}<select id="lev2" aria-label="Another event"><option value="">Another event…</option>${AEVS.map(e=>`<option value="${e}">${evTxt(e)}</option>`).join('')}</select></div>
   <p class="small">${sw?`Times, send-offs and rest are ${esc(swName(UI.lsid))}'s own, from best meet and test times.`:'Sign in with a swimmer on your account to see their times.'} Tap one to open it.</p>
-  ${items.map(card).join('')}
+  ${k==='w'?'<h3 class="lsec">Ready-made workouts</h3>':''}${items.map(card).join('')}
+  ${pracs.length?`<h3 class="lsec">Group workouts</h3>${pracs.map(pcard).join('')}`:''}
+  ${wks.length?`<h3 class="lsec">Individual workouts</h3>${wks.map(wcard).join('')}`:''}
+  <p class="small">Run any workout with the send-off countdown. Sent to a group, it's re-paced for each group; sent to swimmers, every rep gets that swimmer's own target and send-off.</p>
   <p class="small">Sets by Coach Yev for Vision Swim. Some build on ideas from David C. Salo's SprintSalo, reworded.</p>`;
   app.querySelectorAll('[data-lsw]').forEach(b=>b.onclick=()=>{UI.lsid=b.dataset.lsw;UI.lev=null;render()});
   if($('#lsw'))$('#lsw').onchange=e=>{UI.lsid=e.target.value;UI.lev=null;render()};
@@ -1278,15 +1292,45 @@ function renderSetLib(app,head,k){
   app.querySelectorAll('[data-lph]').forEach(b=>b.onclick=()=>{UI.lph=b.dataset.lph;UI.lopen=null;render()});
   app.querySelectorAll('[data-lopen]').forEach(b=>b.onclick=()=>{const id=b.dataset.lopen;UI.lopen=UI.lopen===id?null:id;render();if(UI.lopen)setTimeout(()=>document.getElementById('l-'+id)?.scrollIntoView({block:'start',behavior:'smooth'}),30)});
   app.querySelectorAll('[data-lsz]').forEach(b=>b.onclick=()=>{const id=b.dataset.lsz;UI.lsc[id]=Math.max(0,Math.min(1,(UI.lsc[id]??.4)+(+b.dataset.v)*.2));const y=window.scrollY;render();window.scrollTo(0,y)});
-  app.querySelectorAll('[data-ldo]').forEach(b=>b.onclick=()=>{UI.tlib=null;libSaveWk(b.dataset.ldo,UI.lsid,UI.lev,UI.lsc[b.dataset.ldo]??.4)});
+  const kid=x=>{const i=x.indexOf('|');return [x.slice(0,i),x.slice(i+1)]};
+  app.querySelectorAll('[data-lrun]').forEach(b=>b.onclick=()=>libRun(...kid(b.dataset.lrun)));
+  app.querySelectorAll('[data-lsg]').forEach(b=>b.onclick=()=>libToGroup(...kid(b.dataset.lsg)));
+  app.querySelectorAll('[data-lsi]').forEach(b=>b.onclick=()=>libToInd(...kid(b.dataset.lsi)));
   const lx=id=>S.lib?.[id]?{id,...S.lib[id]}:null;
-  app.querySelectorAll('[data-lgrp]').forEach(b=>b.onclick=()=>{const x=lx(b.dataset.lgrp);if(!x)return;
-    if(x.kind==='practice'){pracForm(newPrac(x.blocks,x.base,x.name));return}
-    const bl=defBlocks();const nb=JSON.parse(JSON.stringify(x.blocks||[]));const k2=Math.max(0,phOf(nb[0]?.t));const at=bl.findIndex(z=>phOf(z.t)===k2);if(at>=0)bl.splice(at,1,...reBase(nb,x.base,x.base));else bl.splice(phAt(bl.map(z=>z.t),k2),0,...nb);
-    pracForm(newPrac(bl,x.base,''))});
-  app.querySelectorAll('[data-lind]').forEach(b=>b.onclick=()=>{const x=lx(b.dataset.lind);if(!x)return;wkForm({title:x.name,blocks:blocksToRows(x.blocks),sids:UI.lsid?[UI.lsid]:[]})});
   app.querySelectorAll('[data-ldel]').forEach(b=>b.onclick=async()=>{const x=lx(b.dataset.ldel);if(!x||!confirm(`Delete "${x.name}" from the library?`))return;try{await db.doc('library/'+x.id).delete();delete S.lib[x.id];UI.lopen=null;render()}catch(e){toast('Could not delete: '+(e.code||e.message))}});
 }
+/* any library workout as a group practice (re-paced per group) or as rows for one swimmer (Auto send-offs = their own targets) */
+function rowsToBlocks(rows,base){const gp=grpPace(base);return wkGroups(rows).map(g=>{const rs=g.ix.map(i=>rows[i]);const rd=+rs[0].rd||1;
+  let sets=rs.map(r=>{const d=+r.secs?Math.max(25,Math.round(+r.secs/(gp/100)/1.3/25)*25):+r.d||50;const t=(d/100)*gp*(RFAC[r.st]||1.1)*(effOf(r.ef)[2]||1.3);
+    return {n:+r.n||1,d,st:r.st||'FR',ef:r.ef||'A',rp:r.rp||0,so:+r.so||up5(t+(r.rs??WREST[r.ef]??10)),note:r.note||''}});
+  if(rd>1)sets=sets.length===1?[{...sets[0],n:sets[0].n*rd}]:[].concat(...Array.from({length:rd},()=>sets.map(x=>({...x}))));
+  return {t:g.t||'Set',note:'',sets}})}
+function libAsPrac(kind,id){const B='Silver 2';
+  if(kind==='tpl'){const x=S.lib?.[id];return x&&{title:x.name,base:x.base||B,blocks:x.blocks||[],groups:PGROUPS.slice(),gv:{},lk:x.kind}}
+  if(kind==='prac'){const p=S.prac?.[id]&&pNorm({id,...S.prac[id]});return p&&{id,title:p.title||(p.site||'')+' practice',base:p.base,blocks:p.blocks,groups:(p.groups||[]).filter(g=>PGROUPS.includes(g)),gv:p.gv||{},site:p.site,start:p.start,end:p.end,bring:p.bring}}
+  if(kind==='wk'){const w=S.wk?.[id];return w&&{title:w.title||'Workout',base:B,blocks:rowsToBlocks(wkRows(w),B),groups:PGROUPS.slice(),gv:{}}}
+  if(kind==='y'){const it=yItem(id);return it&&{title:it.name,base:B,blocks:rowsToBlocks(yRowsFor(it,{},it.parts?yEvent(it,UI.lev||'100 FR',{}):UI.lev||'100 FR',UI.lsc?.[id]??.4),B),groups:PGROUPS.slice(),gv:{}}}
+  return null}
+function libAsRows(kind,id,sid){const sw=sid&&S.swimmers[sid]?{...S.swimmers[sid],id:sid}:{};
+  if(kind==='y'){const it=yItem(id);const ev=it.parts?yEvent(it,UI.lev||'100 FR',sw):UI.lev||'100 FR';return yRowsFor(it,sw,ev,UI.lsc?.[id]??.4).map(r=>({t:r.t,n:r.n,d:r.d,st:r.st,ef:r.ef,rp:r.rp||0,so:0,rs:r.rs,rd:r.rd||1,...(r.secs?{secs:r.secs}:{}),note:r.note||''}))}
+  if(kind==='wk')return JSON.parse(JSON.stringify(wkRows(S.wk[id]||{})));
+  const P=libAsPrac(kind,id);return P?blocksToRows(P.blocks):[]}
+function libRun(kind,id){const P=libAsPrac(kind,id);if(!P)return;const kids=coach?[]:mySids().filter(i=>S.swimmers[i]);
+  const sids=kind==='wk'?(S.wk[id].sids||[]).filter(i=>S.swimmers[i]&&(coach||kids.includes(i))):coach?(UI.lsid&&S.swimmers[UI.lsid]?[UI.lsid]:[]):kids;
+  const groups=P.groups.length?P.groups:PGROUPS.slice();
+  const picks=[...(coach||!sids.length?groups.map(g=>['g:'+g,g]):[]),...sids.map(i=>['s:'+i,swName(i)])];
+  const pick=sids.length&&(!coach||kind==='wk')?'s:'+sids[0]:'g:'+(groups.includes(P.base)?P.base:groups[0]);
+  runStart({title:P.title,picks,pick,build:k=>{if(k.startsWith('s:')){const sid=k.slice(2);const sw={...S.swimmers[sid],id:sid};
+    if(kind==='prac'){const gr=grpOf(sw);return runPracBlocks(P,groups.includes(gr)?gr:P.base,sw)}
+    return runWkBlocks({blocks:libAsRows(kind,id,sid)},sw)}
+    return runPracBlocks(P,k.slice(2),null)}})}
+function libToGroup(kind,id){const P=libAsPrac(kind,id);if(!P||!coach)return;
+  if(P.lk==='block'){const bl=defBlocks();const nb=JSON.parse(JSON.stringify(P.blocks));const k2=Math.max(0,phOf(nb[0]?.t));const at=bl.findIndex(z=>phOf(z.t)===k2);if(at>=0)bl.splice(at,1,...nb);else bl.splice(phAt(bl.map(z=>z.t),k2),0,...nb);pracForm(newPrac(bl,P.base,''));return}
+  const np=newPrac(P.blocks,P.base,P.title);if(kind==='prac'){np.groups=P.groups.slice();['site','start','end','bring'].forEach(f=>{if(P[f])np[f]=P[f]})}pracForm(np)}
+function libToInd(kind,id){const P=libAsPrac(kind,id);if(!P)return;const kids=mySids().filter(i=>S.swimmers[i]);
+  if(!coach&&kind==='y'&&UI.lsid){libSaveWk(id,UI.lsid,UI.lev,UI.lsc?.[id]??.4);return}
+  const sid=coach?UI.lsid:(UI.lsid&&kids.includes(UI.lsid)?UI.lsid:kids[0]);
+  wkForm({title:P.title,blocks:libAsRows(kind,id,sid),sids:coach?(kind==='wk'?(S.wk[id].sids||[]).slice():sid?[sid]:[]):sid?[sid]:[]})}
 const yItem=id=>YREADY.find(x=>x.id===id)||YLIB.find(x=>x.id===id)||YMAIN.find(x=>x.id===id);
 async function libSaveWk(id,sid,ev0,scale,wid){
   const it=yItem(id);const sw={...S.swimmers[sid],id:sid};const ev=it.parts?yEvent(it,ev0,sw):ev0;const rows=yRowsFor(it,sw,ev,scale);const old=wid&&S.wk?.[wid];
